@@ -1,0 +1,17 @@
+.dart_tool/
+.packages
+.pub/
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+.metadata
+.idea/
+.vscode/
+*.iml
+.DS_Store
+android/local.properties
+.env
+
+# Permanent Android signing files - never commit these
+/android/key.properties
+/android/ostadchi-upload-key.jks

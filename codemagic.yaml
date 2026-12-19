@@ -1,0 +1,23 @@
+workflows:
+  ostadchi-android-debug:
+    name: Ostadchi Android debug
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    environment:
+      flutter: stable
+      groups:
+        - ostadchi_config
+    scripts:
+      - name: Resolve packages
+        script: flutter pub get
+      - name: Static analysis
+        script: flutter analyze --no-fatal-infos
+      - name: Widget tests
+        script: flutter test
+      - name: Build debug APK
+        script: |
+          flutter build apk --debug \
+            --dart-define=SUPABASE_URL=${SUPABASE_URL:-} \
+            --dart-define=SUPABASE_PUBLISHABLE_KEY=${SUPABASE_PUBLISHABLE_KEY:-}
+    artifacts:
+      - build/app/outputs/flutter-apk/app-debug.apk
