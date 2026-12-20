@@ -129,7 +129,9 @@ jobs:
           APK="build/app/outputs/flutter-apk/app-release.apk"
           OUT="build/app/outputs/flutter-apk/$APK_NAME"
           SIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
-          "$SIGNER" sign --ks android/upload-key.jks --ks-key-alias "$ANDROID_KEY_ALIAS" --ks-pass env:ANDROID_KEYSTORE_PASSWORD --key-pass env:ANDROID_KEY_PASSWORD --out "$OUT" "$APK"
+          # This keystore is PKCS12. PKCS12 uses the store password for the private key;
+          # apksigner must receive the store password as key-pass as well.
+          "$SIGNER" sign --ks android/upload-key.jks --ks-key-alias "$ANDROID_KEY_ALIAS" --ks-pass env:ANDROID_KEYSTORE_PASSWORD --key-pass env:ANDROID_KEYSTORE_PASSWORD --out "$OUT" "$APK"
           "$SIGNER" verify --verbose "$OUT"
           test -s "$OUT"
       - name: Upload signed APK
