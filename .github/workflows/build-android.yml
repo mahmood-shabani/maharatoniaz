@@ -37,7 +37,7 @@ jobs:
           VERSION_OVERRIDE: ${{ inputs.version }}
         run: |
           set -euo pipefail
-          BASE="$(cat VERSION)"
+          BASE="$(python3 -c 'from pathlib import Path; print(Path("VERSION").read_text(encoding="utf-8-sig").strip())')"
           TAG="$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name 2>/dev/null || true)"
           if [ -n "$VERSION_OVERRIDE" ]; then
             APP_VERSION="$VERSION_OVERRIDE"
@@ -46,7 +46,7 @@ jobs:
             APP_VERSION="$(python3 - "$BASE" <<'PY'
           import re,sys
           m=re.fullmatch(r"(\d+)\.(\d+)\.(\d+)",sys.argv[1].strip())
-          if not m: raise SystemExit("VERSION must be MAJOR.MINOR.PATCH")
+          if not m: raise SystemExit(f"Invalid base version in VERSION/release tag: {sys.argv[1]!r}; expected MAJOR.MINOR.PATCH")
           a,b,c=map(int,m.groups()); print(f"{a}.{b}.{c+1}")
           PY
           )"
