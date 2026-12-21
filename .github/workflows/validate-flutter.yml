@@ -1,0 +1,38 @@
+name: Validate Flutter source
+on:
+  push:
+    branches: [main]
+    paths:
+      - "lib/**"
+      - "test/**"
+      - "pubspec.yaml"
+      - "pubspec.lock"
+      - "analysis_options.yaml"
+      - "supabase/migrations/**"
+      - ".github/workflows/validate-flutter.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: validate-flutter-main
+  cancel-in-progress: true
+jobs:
+  validate:
+    name: Analyze and test Flutter app
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Install dependencies
+        run: flutter pub get
+      - name: Analyze source
+        run: flutter analyze --no-fatal-infos
+      - name: Run widget and unit tests
+        run: flutter test
