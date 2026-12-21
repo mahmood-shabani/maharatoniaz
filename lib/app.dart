@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import 'core/app_theme.dart';
 import 'features/home/home_screen.dart';
 
-class OstadchiApp extends StatelessWidget {
-  const OstadchiApp({super.key});
+class MaharatoniazApp extends StatelessWidget {
+  const MaharatoniazApp({super.key});
 
   @override
   Widget build(BuildContext context) {

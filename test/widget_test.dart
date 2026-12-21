@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:ostadchi/app.dart';
+import 'package:maharatoniaz/app.dart';
 
 void main() {
   setUp(() {
@@ -9,7 +9,7 @@ void main() {
 
   testWidgets('home shell shows navigation and marketplace categories',
       (WidgetTester tester) async {
-    await tester.pumpWidget(const OstadchiApp());
+    await tester.pumpWidget(const MaharatoniazApp());
     await tester.pumpAndSettle();
 
     expect(find.text('مهارت و نیاز'), findsOneWidget);
@@ -21,7 +21,7 @@ void main() {
   });
 
   testWidgets('search navigation responds to tap', (WidgetTester tester) async {
-    await tester.pumpWidget(const OstadchiApp());
+    await tester.pumpWidget(const MaharatoniazApp());
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('جست‌وجو').last);

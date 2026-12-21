@@ -14,5 +14,5 @@ Future<void> main() async {
     );
   }
 
-  runApp(const OstadchiApp());
+  runApp(const MaharatoniazApp());
 }

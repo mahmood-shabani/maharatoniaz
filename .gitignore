@@ -15,3 +15,9 @@ android/local.properties
 # Permanent Android signing files - never commit these
 /android/key.properties
 /android/ostadchi-upload-key.jks
+
+# Admin panel build artifacts and local environment
+admin-panel/node_modules/
+admin-panel/dist/
+admin-panel/.env.local
+admin-panel/.env.*.local
