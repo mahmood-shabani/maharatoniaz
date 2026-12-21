@@ -12,6 +12,7 @@ class Worker {
     required this.isAvailable,
     this.bio = '',
     this.avatarUrl,
+    this.phone,
   });
 
   final String userId;
@@ -26,6 +27,7 @@ class Worker {
   final bool isAvailable;
   final String bio;
   final String? avatarUrl;
+  final String? phone;
 
   factory Worker.fromMap(Map<String, dynamic> map) {
     return Worker(
@@ -41,6 +43,7 @@ class Worker {
       isAvailable: map['is_available'] != false,
       bio: map['bio']?.toString() ?? '',
       avatarUrl: map['avatar_url']?.toString(),
+      phone: map['phone']?.toString(),
     );
   }
 }
