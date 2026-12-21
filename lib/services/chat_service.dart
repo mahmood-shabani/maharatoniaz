@@ -1,9 +1,10 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
+import '../core/app_config.dart';
 
 class ChatService {
   SupabaseClient get _client => Supabase.instance.client;
-  String? get currentUserId => _client.auth.currentUser?.id;
-  bool get isSignedInWithPhone => _client.auth.currentUser?.phone?.isNotEmpty == true;
+  String? get currentUserId => AppConfig.isSupabaseConfigured ? _client.auth.currentUser?.id : null;
+  bool get isSignedInWithPhone => AppConfig.isSupabaseConfigured && _client.auth.currentUser?.phone?.isNotEmpty == true;
 
   Future<String> startConversationWithWorker(String workerId) async {
     final user = _client.auth.currentUser;
