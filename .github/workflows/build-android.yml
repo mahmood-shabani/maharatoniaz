@@ -95,34 +95,14 @@ jobs:
           keytool -certreq -alias "$ANDROID_KEY_ALIAS" -keystore android/upload-key.jks -storepass "$ANDROID_KEYSTORE_PASSWORD" -keypass "$ANDROID_KEY_PASSWORD" -file "$RUNNER_TEMP/signing-check.csr" >/dev/null
       - name: Get dependencies
         run: flutter pub get
-      - name: Prepare launcher icons with Android safe zone
+      - name: Prepare launcher icons without extra safe-zone padding
         run: |
           python -m pip install --quiet Pillow
           python - <<'PY'
-          from PIL import Image, ImageChops
-          source = Image.open("assets/icon/maharat_new_concept.jpg").convert("RGB")
-          size = 1024
-
-          # Standard icon: white canvas, full composition contained without cropping.
-          legacy = Image.new("RGBA", (size, size), (255, 255, 255, 255))
-          standard = source.convert("RGBA")
-          standard.thumbnail((900, 900), Image.Resampling.LANCZOS)
-          legacy.alpha_composite(standard, ((size - standard.width) // 2, (size - standard.height) // 2))
-          legacy.save("assets/icon/maharat_icon_legacy.png", optimize=True)
-
-          # Adaptive foreground: remove the white page background and keep the
-          # actual artwork inside Android's central safe zone.
-          foreground = source.convert("RGBA")
-          rgb = foreground.convert("RGB")
-          diff = ImageChops.difference(rgb, Image.new("RGB", rgb.size, (255, 255, 255))).convert("L")
-          alpha = diff.point(lambda value: 0 if value < 14 else 255 if value > 48 else int((value - 14) * 7.5))
-          foreground.putalpha(alpha)
-          bbox = foreground.getchannel("A").getbbox()
-          foreground = foreground.crop(bbox)
-          foreground.thumbnail((600, 600), Image.Resampling.LANCZOS)
-          adaptive = Image.new("RGBA", (size, size), (0, 0, 0, 0))
-          adaptive.alpha_composite(foreground, ((size - foreground.width) // 2, (size - foreground.height) // 2))
-          adaptive.save("assets/icon/maharat_icon_adaptive.png", optimize=True)
+          from PIL import Image
+          source = Image.open("assets/icon/maharat_new_concept.jpg").convert("RGBA")
+          source.save("assets/icon/maharat_icon_legacy.png", optimize=True)
+          source.save("assets/icon/maharat_icon_adaptive.png", optimize=True)
           PY
       - name: Generate launcher icon
         run: dart run flutter_launcher_icons
