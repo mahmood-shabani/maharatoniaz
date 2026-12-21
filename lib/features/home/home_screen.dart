@@ -5,6 +5,7 @@ import '../../models/worker.dart';
 import '../../services/city_store.dart';
 import '../../services/marketplace_repository.dart';
 import '../profile/profile_screen.dart';
+import '../chat/chat_inbox_screen.dart';
 import '../requests/create_request_screen.dart';
 import '../requests/requests_screen.dart';
 import '../search/search_screen.dart';
@@ -75,6 +76,7 @@ class _HomeScreenState extends State<HomeScreen> {
       _homeBody(),
       const SearchScreen(),
       const RequestsScreen(),
+      const ChatInboxScreen(),
       const ProfileScreen(),
     ];
     return Scaffold(
