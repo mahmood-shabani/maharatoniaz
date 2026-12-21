@@ -22,7 +22,7 @@ const HOME = `<!doctype html>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#102a43">
 <meta name="description" content="مهارت و نیاز (MAHARAT O NIAZ)؛ سامانه معرفی استادکاران و جست‌وجوی متخصصان خدمات فنی، خودرو، ساختمانی، تراشکاری و لوازم یدکی در ایران.">
-<meta name="keywords" content="مهارت و نیاز, استاد چی, MAHARAT O NIAZ, استادکار, استادکاران, جستجوی استادکار, خدمات فنی, تعمیرکار, متخصص خدمات, خدمات ساختمانی">
+<meta name="keywords" content="مهارت و نیاز, MAHARAT O NIAZ, استادکار, استادکاران, جستجوی استادکار, خدمات فنی, تعمیرکار, متخصص خدمات, خدمات ساختمانی">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <link rel="canonical" href="https://maharatoniaz.ir/">
 <meta property="og:type" content="website">
@@ -34,7 +34,7 @@ const HOME = `<!doctype html>
 <meta name="twitter:card" content="summary">
 <title>مهارت و نیاز (MAHARAT O NIAZ) | جست‌وجو و معرفی استادکاران</title>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Organization","name":"مهارت و نیاز","alternateName":["MAHARAT O NIAZ","استاد چی"],"url":"https://maharatoniaz.ir/","email":"maharatoniaz@gmail.com","description":"بستری برای معرفی استادکاران و ارتباط کاربران با متخصصان خدمات مختلف در ایران.","inLanguage":"fa-IR"}
+{"@context":"https://schema.org","@type":"Organization","name":"مهارت و نیاز","alternateName":["MAHARAT O NIAZ"],"url":"https://maharatoniaz.ir/","email":"maharatoniaz@gmail.com","description":"بستری برای معرفی استادکاران و ارتباط کاربران با متخصصان خدمات مختلف در ایران.","inLanguage":"fa-IR"}
 </script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebSite","name":"مهارت و نیاز","alternateName":"MAHARAT O NIAZ","url":"https://maharatoniaz.ir/","inLanguage":"fa-IR"}
