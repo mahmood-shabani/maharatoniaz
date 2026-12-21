@@ -164,7 +164,6 @@ class MarketplaceRepository {
       'description': description,
       'category_id': resolvedCategoryId,
       'target_worker_id': workerId,
-      'status': 'open',
     }).select('id').single();
     return row['id'].toString();
   }
