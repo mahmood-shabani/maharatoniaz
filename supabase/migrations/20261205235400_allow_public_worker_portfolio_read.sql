@@ -1,3 +1,4 @@
+
 create policy "worker portfolio images are publicly readable"
 on storage.objects
 for select

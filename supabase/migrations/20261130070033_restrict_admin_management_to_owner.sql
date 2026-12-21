@@ -1,0 +1,1 @@
+delete from public.admin_role_permissions rp using public.admin_roles r where rp.role_id = r.id and r.role_key = 'super_admin' and rp.permission_key = 'admins.manage';
