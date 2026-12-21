@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../models/worker.dart';
+import '../../services/chat_service.dart';
+import '../chat/chat_screen.dart';
 import '../../services/media_storage_service.dart';
 import 'worker_feedback_panel.dart';
 import '../auth/phone_auth_screen.dart';
@@ -201,14 +204,34 @@ class _WorkerDetailScreenState extends State<WorkerDetailScreen> {
             icon: const Icon(Icons.assignment_add),
             label: const Text('ثبت درخواست برای این استادکار'),
           ),
-          OutlinedButton.icon(
+          FilledButton.icon(
             onPressed: () async {
-              await Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const PhoneAuthScreen()),
-              );
+              if (Supabase.instance.client.auth.currentUser == null) {
+                await Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const PhoneAuthScreen()),
+                );
+              }
+              if (!mounted || Supabase.instance.client.auth.currentUser == null) return;
+              try {
+                final conversationId = await ChatService().startConversationWithWorker(worker.userId);
+                if (!mounted) return;
+                await Navigator.of(context).push(MaterialPageRoute(
+                  builder: (_) => ChatScreen(
+                    conversationId: conversationId,
+                    title: worker.name,
+                  ),
+                ));
+              } catch (error) {
+                if (!mounted) return;
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text(error is StateError
+                    ? error.message.toString()
+                    : 'شروع گفتگو انجام نشد. دوباره تلاش کنید.')),
+                );
+              }
             },
-            icon: const Icon(Icons.phone),
-            label: const Text('ورود برای ارتباط با استادکار'),
+            icon: const Icon(Icons.chat_bubble_outline),
+            label: const Text('گفتگو با استادکار'),
           ),
         ],
       ),
