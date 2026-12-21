@@ -21,7 +21,7 @@ const HOME = `<!doctype html>
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#102a43">
-<meta name="description" content="مهارت و نیاز (MAHARAT O NIAZ)؛ سامانه معرفی استادکاران و جست‌وجوی متخصصان خدمات فنی، خودرو، ساختمانی، تراشکاری و لوازم یدکی در ایران.">
+<meta name="description" content="مهارت و نیاز، بازارگاه آنلاین معرفی استادکاران و جست‌وجوی متخصصان خدمات فنی، تعمیرات خودرو، ساختمان، تراشکاری و لوازم یدکی در ایران؛ بستری برای بررسی مهارت‌ها و ارتباط مستقیم کاربران با متخصصان.">
 <meta name="keywords" content="مهارت و نیاز, MAHARAT O NIAZ, استادکار, استادکاران, جستجوی استادکار, خدمات فنی, تعمیرکار, متخصص خدمات, خدمات ساختمانی">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <link rel="canonical" href="https://maharatoniaz.ir/">
@@ -29,15 +29,18 @@ const HOME = `<!doctype html>
 <meta property="og:locale" content="fa_IR">
 <meta property="og:site_name" content="مهارت و نیاز | MAHARAT O NIAZ">
 <meta property="og:title" content="مهارت و نیاز | جست‌وجو و معرفی استادکاران">
-<meta property="og:description" content="مهارت و نیاز؛ بستری برای معرفی مهارت‌ها و ارتباط کاربران با استادکاران و متخصصان خدمات.">
+<meta property="og:description" content="بازارگاه آنلاین مهارت و نیاز برای معرفی استادکاران، جست‌وجوی متخصصان خدمات فنی و ارتباط کاربران با نیروهای ماهر در ایران.">
 <meta property="og:url" content="https://maharatoniaz.ir/">
-<meta name="twitter:card" content="summary">
+<meta name="twitter:card" content="summary">\n<meta name="twitter:title" content="مهارت و نیاز | معرفی استادکاران و خدمات فنی">\n<meta name="twitter:description" content="جست‌وجوی استادکاران و متخصصان خدمات فنی، خودرو، ساختمان، تراشکاری و لوازم یدکی در مهارت و نیاز.">
 <title>مهارت و نیاز (MAHARAT O NIAZ) | جست‌وجو و معرفی استادکاران</title>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Organization","name":"مهارت و نیاز","alternateName":["MAHARAT O NIAZ"],"url":"https://maharatoniaz.ir/","email":"maharatoniaz@gmail.com","description":"بستری برای معرفی استادکاران و ارتباط کاربران با متخصصان خدمات مختلف در ایران.","inLanguage":"fa-IR"}
 </script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebSite","name":"مهارت و نیاز","alternateName":"MAHARAT O NIAZ","url":"https://maharatoniaz.ir/","inLanguage":"fa-IR"}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebPage","name":"مهارت و نیاز | معرفی استادکاران و خدمات فنی","description":"بازارگاه آنلاین معرفی استادکاران و جست‌وجوی متخصصان خدمات فنی، خودرو، ساختمان، تراشکاری و لوازم یدکی در ایران.","url":"https://maharatoniaz.ir/","inLanguage":"fa-IR","isPartOf":{"@type":"WebSite","name":"مهارت و نیاز","url":"https://maharatoniaz.ir/"}}
 </script>
 <style>
 :root{--navy:#102a43;--blue:#176b87;--teal:#20a38a;--ink:#243b53;--muted:#627d98;--paper:#f5f8fb;--line:#e3ebf2}
@@ -88,8 +91,8 @@ footer{background:#0d2336;color:#d4e1ea;padding:42px 0 22px}
 </nav></div></header>
 <main>
 <section class="hero" id="about"><div class="wrap hero-grid">
-<div><span class="eyebrow">مهارت، تخصص، ارتباط</span><h1>برای هر کار،<br>یک استادکار ماهر پیدا کن.</h1>
-<p>مهارت و نیاز بستری برای معرفی مهارت‌ها و خدمات متخصصان و ایجاد ارتباط میان کاربران و استادکاران است؛ ساده‌تر جست‌وجو کنید، بهتر انتخاب کنید و مستقیم درباره انجام کار گفت‌وگو کنید.</p>
+<div><span class="eyebrow">مهارت، تخصص، ارتباط</span><h1>مهارت و نیاز؛<br>استادکار ماهرت را پیدا کن.</h1>
+<p>مهارت و نیاز بازارگاهی برای معرفی استادکاران و متخصصان خدمات فنی است؛ در حوزه‌هایی مانند خودرو، ساختمان، تراشکاری و لوازم یدکی جست‌وجو کنید، مهارت‌ها و نمونه‌کارها را بررسی کنید و برای انجام خدمات با متخصص موردنظر ارتباط بگیرید.</p>
 <div class="hero-actions"><a class="btn btn-light" href="#categories">آشنایی با حوزه‌های فعالیت</a><a class="btn btn-outline" href="mailto:maharatoniaz@gmail.com">تماس با مهارت و نیاز</a></div></div>
 <div class="visual" aria-hidden="true"><div class="orbit"><div class="orbit-core">⚒</div></div><div class="float f1">🛠 مهارت و تخصص</div><div class="float f2">📍 جست‌وجوی استادکار</div><div class="float f3">🤝 ارتباط آسان</div></div>
 </div></section>
