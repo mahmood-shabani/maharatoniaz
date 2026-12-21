@@ -39,19 +39,28 @@ class ChatService {
       .order('last_message_at', ascending: false, nullsFirst: false)
       .order('created_at', ascending: false);
     final items = List<Map<String, dynamic>>.from(rows);
-    final ids = items.map((row) => row['customer_id'] == userId
-      ? row['worker_id'].toString() : row['customer_id'].toString()).toSet().toList();
-    if (ids.isEmpty) return items;
-    final profiles = await _client.from('profiles').select('id,display_name,avatar_url').inFilter('id', ids);
-    final byId = <String, Map<String, dynamic>>{
-      for (final p in profiles) p['id'].toString(): Map<String, dynamic>.from(p),
+    // Public worker directory data is safe to show to customers. Customer
+    // profile details remain private, so workers see a neutral label.
+    final workerIds = items
+      .where((row) => row['customer_id'] == userId)
+      .map((row) => row['worker_id'].toString())
+      .toSet().toList();
+    final directory = workerIds.isEmpty ? <dynamic>[] : await _client
+      .from('worker_directory').select('user_id,display_name,avatar_url')
+      .inFilter('user_id', workerIds);
+    final workersById = <String, Map<String, dynamic>>{
+      for (final worker in directory)
+        worker['user_id'].toString(): Map<String, dynamic>.from(worker),
     };
     for (final row in items) {
-      final otherId = row['customer_id'] == userId ? row['worker_id'].toString() : row['customer_id'].toString();
-      final profile = byId[otherId] ?? {};
+      final isCustomer = row['customer_id'] == userId;
+      final otherId = isCustomer ? row['worker_id'].toString() : row['customer_id'].toString();
+      final profile = isCustomer ? (workersById[otherId] ?? {}) : <String, dynamic>{};
       final name = (profile['display_name'] as String?)?.trim() ?? '';
       row['other_user_id'] = otherId;
-      row['other_name'] = name.isEmpty ? 'کاربر مهارت و نیاز' : name;
+      row['other_name'] = isCustomer
+        ? (name.isEmpty ? 'استادکار' : name)
+        : 'کاربر';
       row['other_avatar_url'] = profile['avatar_url'];
     }
     return items;
