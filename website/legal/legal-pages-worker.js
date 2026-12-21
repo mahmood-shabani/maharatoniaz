@@ -33,6 +33,8 @@ const HOME = `<!doctype html>
 <meta property="og:url" content="https://maharatoniaz.ir/">
 <meta name="twitter:card" content="summary">\n<meta name="twitter:title" content="مهارت و نیاز | معرفی استادکاران و خدمات فنی">\n<meta name="twitter:description" content="جست‌وجوی استادکاران و متخصصان خدمات فنی، خودرو، ساختمان، تراشکاری و لوازم یدکی در مهارت و نیاز.">
 <title>مهارت و نیاز (MAHARAT O NIAZ) | جست‌وجو و معرفی استادکاران</title>
+<link rel="icon" type="image/png" sizes="512x512" href="/favicon.png">
+<link rel="apple-touch-icon" sizes="512x512" href="/favicon.png">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Organization","name":"مهارت و نیاز","alternateName":["MAHARAT O NIAZ"],"url":"https://maharatoniaz.ir/","email":"maharatoniaz@gmail.com","description":"بستری برای معرفی استادکاران و ارتباط کاربران با متخصصان خدمات مختلف در ایران.","inLanguage":"fa-IR"}
 </script>
@@ -141,6 +143,16 @@ footer{background:#0d2336;color:#d4e1ea;padding:42px 0 22px}
 async function handle(request, event) {
   const url = new URL(request.url);
   const key = url.pathname.endsWith("/") ? url.pathname.slice(0, -1) : url.pathname;
+  if (key === "/favicon.png") {
+    const assetUrl = "https://raw.githubusercontent.com/mahmood-shabani/maharatoniaz/main/website/favicon.png";
+    const asset = await fetch(assetUrl, {cf:{cacheTtl:86400,cacheEverything:true}});
+    if (!asset.ok) return new Response("Favicon unavailable", {status:502});
+    const headers = new Headers(asset.headers);
+    headers.set("content-type","image/png");
+    headers.set("cache-control","public, max-age=86400, immutable");
+    headers.set("x-content-type-options","nosniff");
+    return new Response(asset.body,{status:200,headers});
+  }
   if (key === "/api/latest-release") {
     try {
       const release = await latestRelease();
