@@ -23,7 +23,7 @@ class _ChatScreenState extends State<ChatScreen> {
   try { await _service.sendMessage(widget.conversationId, value); _controller.clear(); }
   catch (error) {
    if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(
-    error is StateError ? error.message : 'ارسال پیام انجام نشد. دوباره تلاش کنید.')));
+    error is StateError ? error.message.toString() : 'ارسال پیام انجام نشد. دوباره تلاش کنید.')));
   } finally { if (mounted) setState(() => _sending = false); }
  }
  String _time(dynamic value) {
