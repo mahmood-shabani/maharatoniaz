@@ -24,6 +24,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
   bool _saving = false;
   bool _hasProfile = false;
   bool _hasWorkerProfile = false;
+  bool _workerCommitmentAccepted = false;
+  static const _workerCommitmentVersion = '2026-12-21-v1';
   String? _avatarUrl;
   List<Map<String, String>> _portfolioImages = [];
   final ImagePicker _imagePicker = ImagePicker();
@@ -108,6 +110,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
         await _loadPortfolioImages(userId);
       } else {
         _portfolioImages = [];
+      }
+      try {
+        final commitment = await _client
+            .from('worker_commitments')
+            .select('agreement_version')
+            .eq('user_id', userId)
+            .eq('agreement_version', _workerCommitmentVersion)
+            .maybeSingle();
+        _workerCommitmentAccepted = commitment != null;
+      } catch (_) {
+        _workerCommitmentAccepted = false;
       }
     } catch (error) {
       _showMessage('دریافت اطلاعات حساب انجام نشد: $error');
@@ -270,6 +283,105 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
+  Future<bool> _requestWorkerCommitmentAcceptance() async {
+    if (_workerCommitmentAccepted) return true;
+    bool checked = false;
+    final accepted = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          title: const Text('تعهدنامه فعالیت به‌عنوان استادکار'),
+          content: SizedBox(
+            width: double.maxFinite,
+            height: MediaQuery.of(context).size.height * 0.62,
+            child: Column(
+              children: [
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).colorScheme.errorContainer,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Text(
+                    'توجه مهم: این تعهدنامه بخشی از شرایط فعالیت حرفه‌ای در مهارت و نیاز است. '
+                    'پیش از پذیرش، تمام بندها را با دقت بخوانید. با پذیرش آن، مسئولیت رفتار، '
+                    'اظهارات و خدماتی را که ارائه می‌کنید می‌پذیرید.',
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.onErrorContainer,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Expanded(
+                  child: SingleChildScrollView(
+                    child: const Text(
+                      'تعهدنامه و ضوابط فعالیت استادکاران در مهارت و نیاز\n\n'
+                      'اینجانب با آگاهی و اختیار درخواست تبدیل حساب کاربری خود به حساب استادکار را دارم و متعهد می‌شوم:\n\n'
+                      '۱. حسن نیت و صداقت: در تمام مراحل معرفی، مذاکره، توافق و انجام کار با صداقت، حسن نیت، انصاف و احترام رفتار کنم و از هرگونه فریب، دروغ، جعل مدرک، ارائه اطلاعات خلاف واقع یا پنهان‌کردن عیب مؤثر خودداری نمایم.\n\n'
+                      '۲. توانایی و تسلط حرفه‌ای: فقط مهارت‌ها، تخصص‌ها، سوابق، مدارک و مجوزهایی را اعلام کنم که واقعاً دارا هستم. پیش از پذیرش هر سفارش، توانایی فنی، ابزار، تجربه و صلاحیت لازم برای انجام ایمن و صحیح آن را بررسی کنم و کاری فراتر از توان یا مجوز قانونی خود نپذیرم.\n\n'
+                      '۳. کیفیت و ایمنی: کار را با دقت متعارف حرفه‌ای، رعایت اصول فنی، استانداردها و الزامات ایمنی انجام دهم؛ از ابزار و مواد مناسب استفاده کنم و خطرهای مهم را پیش از شروع کار به کاربر سفارش‌دهنده اطلاع دهم.\n\n'
+                      '۴. خوش‌قولی و انجام تعهدات: درباره قیمت، محدوده کار، زمان شروع و پایان، هزینه‌های جانبی و شرایط پرداخت شفاف باشم. در موعد توافق‌شده حاضر شوم و کار را طبق توافق انجام دهم. در صورت بروز مانع یا تأخیر، بدون تأخیر موضوع را اطلاع دهم و برای حل آن اقدام کنم.\n\n'
+                      '۵. رفتار و اخلاق حرفه‌ای: با کاربران، خانواده آنان و سایر اشخاص محترمانه و بدون تهدید، توهین، آزار، تبعیض، مزاحمت یا رفتار خلاف عرف و قانون برخورد کنم. از موقعیت شغلی یا اعتماد کاربران برای منافع نامرتبط سوءاستفاده نکنم.\n\n'
+                      '۶. منع سوءاستفاده و تقلب: از دریافت وجه یا اطلاعات به روش فریبکارانه، درخواست پرداخت ناموجه، دست‌کاری توافق، ثبت سفارش یا نظر جعلی، تبلیغ گمراه‌کننده، دور زدن عمدی سازوکارهای حفاظتی برنامه و هرگونه سوءاستفاده از حساب یا اطلاعات کاربران خودداری کنم.\n\n'
+                      '۷. حفظ اموال و اطلاعات: از اموال، محل کار، کلیدها، اسناد، تصاویر، شماره تماس و اطلاعات خصوصی کاربران فقط در حد ضرورت انجام سفارش استفاده کنم؛ بدون اجازه یا مجوز قانونی از آن‌ها کپی، منتشر یا استفاده شخصی نکنم و پس از پایان ضرورت، اطلاعات را نزد خود نگه ندارم.\n\n'
+                      '۸. خسارت و مسئولیت: در صورت ورود خسارت ناشی از تقصیر، قصور، بی‌احتیاطی، تخلف یا نقض تعهدات خود، همکاری لازم برای بررسی موضوع را انجام دهم و جبران خسارتِ اثبات‌شده و منتسب به عملکرد خود را مطابق توافق معتبر و قوانین و تصمیم مرجع صالح بر عهده بگیرم. این تعهد مانع رسیدگی قانونی یا مطالبه حقوق زیان‌دیده نیست.\n\n'
+                      '۹. رسیدگی به شکایت و تخلف: در صورت دریافت گزارش یا شکایت، پاسخ‌گو باشم و مدارک و توضیحات مرتبط را ارائه کنم. مهارت و نیاز می‌تواند با توجه به نوع و شدت تخلف، شواهد، تکرار و میزان خطر، پس از بررسی و مطابق مقررات خود، اخطار، محدودیت موقت، تعلیق یا حذف دسترسی و حساب استادکاری را اعمال کند. در موارد فوریِ مرتبط با امنیت یا احتمال آسیب، محدودیت موقت تا پایان بررسی امکان‌پذیر است.\n\n'
+                      '۱۰. رعایت قوانین: مسئولیت داشتن مجوزهای لازم، رعایت قوانین و مقررات مربوط به حرفه خود، پرداخت مالیات و عوارض قانونی مرتبط و رعایت حقوق اشخاص ثالث بر عهده اینجانب است.\n\n'
+                      '۱۱. صحت اطلاعات و به‌روزرسانی: اطلاعات تماس، محل فعالیت، تخصص، سوابق و مدارک خود را صحیح و به‌روز نگه دارم و هر تغییر مهم یا سلب صلاحیت را اعلام کنم.\n\n'
+                      '۱۲. حدود نقش برنامه: می‌دانم ثبت‌نام یا نمایش پروفایل به معنی تأیید تخصص، تضمین کیفیت کار، تضمین پرداخت یا پذیرش مسئولیت اجرای سفارش از سوی مهارت و نیاز نیست؛ مگر آنچه صریحاً و جداگانه اعلام شده باشد.\n\n'
+                      'با پذیرش این تعهدنامه تأیید می‌کنم که مفاد آن را مطالعه و درک کرده‌ام، فرصت طرح پرسش داشته‌ام و با اختیار خود متعهد به رعایت آن هستم. تخلف می‌تواند علاوه بر اقدامات داخل برنامه، حسب مورد موجب مسئولیت قانونی و الزام به جبران خسارت شود.\n\n'
+                      'این تعهدنامه مکمل شرایط استفاده و قوانین لازم‌الاجرای کشور است و در صورت تعارض، قوانین آمره و حقوق غیرقابل اسقاط اشخاص مقدم خواهد بود.',
+                      textAlign: TextAlign.justify,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                CheckboxListTile(
+                  value: checked,
+                  contentPadding: EdgeInsets.zero,
+                  controlAffinity: ListTileControlAffinity.leading,
+                  onChanged: (value) => setDialogState(() => checked = value ?? false),
+                  title: const Text(
+                    'تمام بندهای تعهدنامه را مطالعه و درک کردم و با آگاهی کامل می‌پذیرم.',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: const Text('انصراف'),
+            ),
+            FilledButton(
+              onPressed: checked ? () => Navigator.pop(dialogContext, true) : null,
+              child: const Text('پذیرش و ادامه'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (accepted != true) return false;
+
+    try {
+      final user = _client.auth.currentUser;
+      if (user == null) return false;
+      await _client.from('worker_commitments').insert({
+        'user_id': user.id,
+        'agreement_version': _workerCommitmentVersion,
+      });
+      if (mounted) setState(() => _workerCommitmentAccepted = true);
+      return true;
+    } catch (error) {
+      _showMessage('ثبت پذیرش تعهدنامه انجام نشد. لطفاً دوباره تلاش کنید: $error');
+      return false;
+    }
+  }
+
   Future<void> _saveWorkerProfile() async {
     final user = _client.auth.currentUser;
     final headline = _workerHeadlineController.text.trim();
@@ -282,6 +394,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
       _showMessage('ابتدا نام و شهر حساب کاربری را ذخیره کنید.');
       return;
     }
+    final commitmentAccepted = await _requestWorkerCommitmentAcceptance();
+    if (!commitmentAccepted) return;
     if (_categoryId == null || years == null || years < 0 || headline.isEmpty) {
       _showMessage('تخصص، عنوان شغلی و سابقه معتبر را وارد کنید.');
       return;
