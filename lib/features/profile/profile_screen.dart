@@ -24,6 +24,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   bool _saving = false;
   bool _hasProfile = false;
   bool _hasWorkerProfile = false;
+  bool _showPhone = false;
   bool _workerCommitmentAccepted = false;
   static const _workerCommitmentVersion = '2026-12-21-v1';
   String? _avatarUrl;
@@ -98,11 +99,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
       }
       final worker = await _client
           .from('worker_profiles')
-          .select('profession, bio, experience_years, category_id')
+          .select('profession, bio, experience_years, category_id, show_phone')
           .eq('user_id', userId)
           .maybeSingle();
       if (worker != null) {
         _hasWorkerProfile = true;
+        _showPhone = worker['show_phone'] == true;
         _categoryId = worker['category_id']?.toString();
         _workerHeadlineController.text = (worker['profession'] ?? '').toString();
         _workerBioController.text = (worker['bio'] ?? '').toString();
@@ -381,6 +383,23 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
+  Future<void> _setPhoneVisibility(bool value) async {
+    final user = _client.auth.currentUser;
+    if (user == null || !_hasWorkerProfile) return;
+    final previous = _showPhone;
+    setState(() => _showPhone = value);
+    try {
+      await _client.from('worker_profiles')
+          .update({'show_phone': value}).eq('user_id', user.id);
+      _showMessage(value
+          ? 'شماره تماس در پروفایل عمومی نمایش داده می‌شود.'
+          : 'نمایش شماره تماس غیرفعال شد.');
+    } catch (error) {
+      if (mounted) setState(() => _showPhone = previous);
+      _showMessage('تغییر وضعیت نمایش شماره ذخیره نشد: $error');
+    }
+  }
+
   Future<void> _saveWorkerProfile() async {
     final user = _client.auth.currentUser;
     final headline = _workerHeadlineController.text.trim();
@@ -408,6 +427,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         'bio': _workerBioController.text.trim(),
         'experience_years': years,
         'category_id': _categoryId,
+        'show_phone': _showPhone,
       }, onConflict: 'user_id').select('id').single();
 
       final workerProfileId = workerRow['id'].toString();
@@ -628,6 +648,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           maxLines: 5,
                           decoration: const InputDecoration(labelText: 'توضیحات و معرفی کوتاه (اختیاری)'),
                         ),
+                        if (_hasWorkerProfile) ...[
+                          const Divider(height: 24),
+                          SwitchListTile(
+                            contentPadding: EdgeInsets.zero,
+                            value: _showPhone,
+                            onChanged: _saving ? null : _setPhoneVisibility,
+                            title: const Text('نمایش شماره تماس در پروفایل عمومی'),
+                            subtitle: const Text(
+                              'با روشن کردن این گزینه، شماره موبایل شما برای همه بازدیدکنندگان پروفایل استادکاری نمایش داده می‌شود.',
+                            ),
+                          ),
+                        ],
                         const SizedBox(height: 14),
                         OutlinedButton(
                           onPressed: _saving || !_hasProfile ? null : _saveWorkerProfile,
