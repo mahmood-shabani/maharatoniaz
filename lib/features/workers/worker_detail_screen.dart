@@ -174,6 +174,21 @@ class _WorkerDetailScreenState extends State<WorkerDetailScreen> {
           _portfolioSection(),
           const SizedBox(height: 12),
           WorkerFeedbackPanel(worker: worker),
+          if (worker.phone != null && worker.phone!.trim().isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Card(
+              child: ListTile(
+                leading: const Icon(Icons.phone),
+                title: const Text('شماره تماس استادکار'),
+                subtitle: SelectableText(
+                  worker.phone!,
+                  textDirection: TextDirection.ltr,
+                  textAlign: TextAlign.right,
+                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 17),
+                ),
+              ),
+            ),
+          ],
           const SizedBox(height: 18),
           FilledButton.icon(
             onPressed: () {
