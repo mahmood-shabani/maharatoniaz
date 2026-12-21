@@ -51,7 +51,7 @@ a{color:inherit;text-decoration:none}.wrap{width:min(1120px,calc(100% - 40px));m
 header{background:rgba(255,255,255,.96);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;backdrop-filter:blur(10px)}
 nav{height:76px;display:flex;align-items:center;justify-content:space-between;gap:24px}
 .brand{display:flex;align-items:center;gap:11px;font-size:22px;font-weight:900;color:var(--navy)}
-.logo{width:42px;height:42px;border-radius:14px;background:linear-gradient(145deg,var(--teal),var(--blue));display:grid;place-items:center;color:white;font-size:22px;box-shadow:0 7px 18px #176b8733}
+.logo{width:42px;height:42px;flex:0 0 42px;object-fit:contain;border-radius:12px;display:block}
 .links{display:flex;align-items:center;gap:26px;color:#486581;font-size:14px}.links a:hover{color:var(--teal)}
 .nav-cta{background:var(--navy);color:white;padding:9px 18px;border-radius:11px;font-size:13px}
 .hero{background:radial-gradient(circle at 12% 20%,#1a789033,transparent 30%),linear-gradient(125deg,#102a43,#174d65 65%,#176b72);color:white;padding:82px 0 76px;overflow:hidden}
@@ -87,7 +87,7 @@ footer{background:#0d2336;color:#d4e1ea;padding:42px 0 22px}
 </head>
 <body>
 <header><div class="wrap"><nav>
-<a class="brand" href="/"><span class="logo">ا</span><span>مهارت و نیاز</span></a>
+<a class="brand" href="/"><img class="logo" src="/favicon.png" alt="نشان مهارت و نیاز" width="42" height="42"><span>مهارت و نیاز</span></a>
 <div class="links"><a href="#about">درباره مهارت و نیاز</a><a href="#categories">حوزه‌های فعالیت</a><a href="#how">نحوه استفاده</a><a href="/terms">قوانین</a></div>
 <a class="nav-cta" href="mailto:maharatoniaz@gmail.com">ارتباط با ما</a>
 </nav></div></header>
