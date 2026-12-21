@@ -385,7 +385,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Future<void> _setPhoneVisibility(bool value) async {
     final user = _client.auth.currentUser;
-    if (user == null || !_hasWorkerProfile) return;
+    if (user == null) return;
+    if (!_hasWorkerProfile) {
+      setState(() => _showPhone = value);
+      return;
+    }
     final previous = _showPhone;
     setState(() => _showPhone = value);
     try {
@@ -457,6 +461,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     setState(() {
       _hasProfile = false;
       _hasWorkerProfile = false;
+      _showPhone = false;
       _avatarUrl = null;
       _portfolioImages = [];
       _nameController.clear();
@@ -648,9 +653,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           maxLines: 5,
                           decoration: const InputDecoration(labelText: 'توضیحات و معرفی کوتاه (اختیاری)'),
                         ),
-                        if (_hasWorkerProfile) ...[
-                          const Divider(height: 24),
-                          SwitchListTile(
+                        const Divider(height: 24),
+                        SwitchListTile(
                             contentPadding: EdgeInsets.zero,
                             value: _showPhone,
                             onChanged: _saving ? null : _setPhoneVisibility,
@@ -658,8 +662,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             subtitle: const Text(
                               'با روشن کردن این گزینه، شماره موبایل شما برای همه بازدیدکنندگان پروفایل استادکاری نمایش داده می‌شود.',
                             ),
-                          ),
-                        ],
+                        ),
                         const SizedBox(height: 14),
                         OutlinedButton(
                           onPressed: _saving || !_hasProfile ? null : _saveWorkerProfile,
