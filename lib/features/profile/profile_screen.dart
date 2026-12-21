@@ -228,7 +228,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         fileOptions: FileOptions(contentType: mimeType, upsert: true),
       );
       final url = _client.storage.from('profile-photos').getPublicUrl(path);
-      await _client.from('profiles').upsert({'id': user.id, 'phone': user.phone, 'avatar_url': url}, onConflict: 'id');
+      await _client.from('profiles').upsert({'id': user.id, 'avatar_url': url}, onConflict: 'id');
       if (!mounted) return;
       setState(() => _avatarUrl = url);
       _showMessage('عکس پروفایل ذخیره شد.');
@@ -269,7 +269,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
       if (user == null) throw StateError('ابتدا وارد حساب کاربری شوید.');
       await _client.from('profiles').upsert({
         'id': user.id,
-        'phone': user.phone,
         'display_name': name,
         'selected_city_id': _selectedCityId,
       }, onConflict: 'id');
