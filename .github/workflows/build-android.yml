@@ -95,15 +95,6 @@ jobs:
           keytool -certreq -alias "$ANDROID_KEY_ALIAS" -keystore android/upload-key.jks -storepass "$ANDROID_KEYSTORE_PASSWORD" -keypass "$ANDROID_KEY_PASSWORD" -file "$RUNNER_TEMP/signing-check.csr" >/dev/null
       - name: Get dependencies
         run: flutter pub get
-      - name: Prepare launcher icons without extra safe-zone padding
-        run: |
-          python -m pip install --quiet Pillow
-          python - <<'PY'
-          from PIL import Image
-          source = Image.open("assets/icon/maharat_new_concept.jpg").convert("RGBA")
-          source.save("assets/icon/maharat_icon_legacy.png", optimize=True)
-          source.save("assets/icon/maharat_icon_adaptive.png", optimize=True)
-          PY
       - name: Generate launcher icon
         run: dart run flutter_launcher_icons
       - name: Analyze source
