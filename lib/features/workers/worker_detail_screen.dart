@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../models/worker.dart';
+import '../../core/app_config.dart';
 import '../../services/chat_service.dart';
 import '../chat/chat_screen.dart';
 import '../../services/media_storage_service.dart';
@@ -206,6 +207,12 @@ class _WorkerDetailScreenState extends State<WorkerDetailScreen> {
           ),
           FilledButton.icon(
             onPressed: () async {
+              if (!AppConfig.isSupabaseConfigured) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('ارتباط با سامانه هنوز تنظیم نشده است.')),
+                );
+                return;
+              }
               if (Supabase.instance.client.auth.currentUser == null) {
                 await Navigator.of(context).push(
                   MaterialPageRoute(builder: (_) => const PhoneAuthScreen()),
