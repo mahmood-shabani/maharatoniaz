@@ -67,7 +67,7 @@ class ChatService {
   }
 
   Stream<List<Map<String, dynamic>>> messagesStream(String id) =>
-    _client.from('messages').stream(primaryKey: ['id']).eq('conversation_id', id).order('created_at');
+    _client.from('messages').stream(primaryKey: ['id']).eq('conversation_id', id).order('created_at', ascending: true);
 
   Future<void> sendMessage(String id, String content) async {
     final userId = currentUserId;
