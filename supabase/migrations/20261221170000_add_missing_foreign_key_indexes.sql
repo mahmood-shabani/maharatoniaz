@@ -1,0 +1,14 @@
+create index if not exists idx_admin_member_permissions_permission_key on public.admin_member_permissions(permission_key);
+create index if not exists idx_admin_member_permissions_updated_by on public.admin_member_permissions(updated_by);
+create index if not exists idx_admin_members_invited_by on public.admin_members(invited_by);
+create index if not exists idx_admin_members_role_id on public.admin_members(role_id);
+create index if not exists idx_admin_role_permissions_permission_key on public.admin_role_permissions(permission_key);
+create index if not exists idx_app_releases_published_by on public.app_releases(published_by);
+create index if not exists idx_projects_category_id on public.projects(category_id);
+create index if not exists idx_projects_customer_id on public.projects(customer_id);
+create index if not exists idx_projects_target_worker_id on public.projects(target_worker_id);
+create index if not exists idx_proposals_worker_id on public.proposals(worker_id);
+create index if not exists idx_reviews_customer_id on public.reviews(customer_id);
+create index if not exists idx_verifications_worker_id on public.verifications(worker_id);
+create index if not exists idx_worker_profiles_category_id on public.worker_profiles(category_id);
+create index if not exists idx_worker_reports_reporter_id on public.worker_reports(reporter_id);
