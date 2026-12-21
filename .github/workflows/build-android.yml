@@ -95,6 +95,27 @@ jobs:
           keytool -certreq -alias "$ANDROID_KEY_ALIAS" -keystore android/upload-key.jks -storepass "$ANDROID_KEYSTORE_PASSWORD" -keypass "$ANDROID_KEY_PASSWORD" -file "$RUNNER_TEMP/signing-check.csr" >/dev/null
       - name: Get dependencies
         run: flutter pub get
+      - name: Prepare launcher icons with Android safe zone
+        run: |
+          python -m pip install --quiet Pillow
+          python - <<'PY'
+          from PIL import Image
+          source = Image.open("assets/icon/maharat_o_niaz_icon.jpg").convert("RGBA")
+          size = 1024
+
+          # Legacy launcher icon: preserve the complete artwork with a matching navy margin.
+          legacy = Image.new("RGBA", (size, size), (5, 25, 76, 255))
+          artwork = source.resize((900, 900), Image.Resampling.LANCZOS)
+          legacy.alpha_composite(artwork, ((size - 900) // 2, (size - 900) // 2))
+          legacy.save("assets/icon/maharat_icon_legacy.png", optimize=True)
+
+          # Adaptive foreground: transparent padding keeps the complete artwork
+          # inside Android's central safe zone so circle/squircle masks cannot cut it.
+          foreground = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+          artwork = source.resize((660, 660), Image.Resampling.LANCZOS)
+          foreground.alpha_composite(artwork, ((size - 660) // 2, (size - 660) // 2))
+          foreground.save("assets/icon/maharat_icon_adaptive.png", optimize=True)
+          PY
       - name: Generate launcher icon
         run: dart run flutter_launcher_icons
       - name: Analyze source
