@@ -88,6 +88,7 @@ class _HomeScreenState extends State<HomeScreen> {
           NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'خانه'),
           NavigationDestination(icon: Icon(Icons.search), label: 'جست‌وجو'),
           NavigationDestination(icon: Icon(Icons.assignment_outlined), label: 'درخواست‌ها'),
+          NavigationDestination(icon: Icon(Icons.chat_bubble_outline), label: 'پیام‌ها'),
           NavigationDestination(icon: Icon(Icons.person_outline), label: 'حساب من'),
         ],
       ),
