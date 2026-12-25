@@ -28,7 +28,7 @@ class WorkerListTile extends StatelessWidget {
         child: ListTile(
           onTap: onTap,
           leading: CircleAvatar(
-            backgroundImage: hasAvatar ? NetworkImage(avatarUrl) : null,
+            backgroundImage: hasAvatar ? NetworkImage(avatarUrl!) : null,
             child: hasAvatar ? null : const Icon(Icons.engineering),
           ),
           title: Text(
