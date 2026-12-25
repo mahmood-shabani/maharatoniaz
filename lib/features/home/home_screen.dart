@@ -11,6 +11,7 @@ import '../requests/requests_screen.dart';
 import '../search/search_screen.dart';
 import '../workers/worker_detail_screen.dart';
 import '../../widgets/iran_location_picker.dart';
+import '../../widgets/worker_list_tile.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -230,23 +231,10 @@ class _HomeScreenState extends State<HomeScreen> {
                     return Column(
                       children: workers.map((worker) => Padding(
                         padding: const EdgeInsets.only(bottom: 10),
-                        child: Card(
-                          child: ListTile(
-                            onTap: () => Navigator.of(context).push(
-                              MaterialPageRoute(builder: (_) => WorkerDetailScreen(worker: worker)),
-                            ),
-                            leading: CircleAvatar(
-                              backgroundImage: worker.avatarUrl == null || worker.avatarUrl!.isEmpty
-                                  ? null
-                                  : NetworkImage(worker.avatarUrl!),
-                              child: worker.avatarUrl == null || worker.avatarUrl!.isEmpty
-                                  ? const Icon(Icons.engineering)
-                                  : null,
-                            ),
-                            title: Text(worker.name, style: const TextStyle(fontWeight: FontWeight.bold)),
-                            subtitle: Text('${worker.headline}\n${worker.experienceYears} سال سابقه'),
-                            isThreeLine: true,
-                            trailing: const Icon(Icons.chevron_left),
+                        child: WorkerListTile(
+                          worker: worker,
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute(builder: (_) => WorkerDetailScreen(worker: worker)),
                           ),
                         ),
                       )).toList(),
