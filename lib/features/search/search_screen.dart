@@ -5,6 +5,7 @@ import '../../models/worker.dart';
 import '../../services/marketplace_repository.dart';
 import '../../services/city_store.dart';
 import '../workers/worker_detail_screen.dart';
+import '../../widgets/worker_list_tile.dart';
 
 class SearchScreen extends StatefulWidget {
   const SearchScreen({super.key, this.initialCategoryId, this.initialCity});
@@ -118,8 +119,9 @@ class _SearchScreenState extends State<SearchScreen> {
                   padding: const EdgeInsets.all(16),
                   itemCount: workers.length,
                   separatorBuilder: (_, __) => const SizedBox(height: 10),
-                  itemBuilder: (context, index) => _WorkerTile(
+                  itemBuilder: (context, index) => WorkerListTile(
                     worker: workers[index],
+                    showCity: true,
                     onTap: () => Navigator.of(context).push(
                       MaterialPageRoute(
                         builder: (_) => WorkerDetailScreen(worker: workers[index]),
@@ -136,22 +138,3 @@ class _SearchScreenState extends State<SearchScreen> {
   }
 }
 
-class _WorkerTile extends StatelessWidget {
-  const _WorkerTile({required this.worker, required this.onTap});
-  final Worker worker;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      child: ListTile(
-        onTap: onTap,
-        leading: const CircleAvatar(child: Icon(Icons.engineering)),
-        title: Text(worker.name, style: const TextStyle(fontWeight: FontWeight.bold)),
-        subtitle: Text('${worker.headline}\n${worker.city} • ${worker.experienceYears} سال سابقه'),
-        isThreeLine: true,
-        trailing: const Icon(Icons.chevron_left),
-      ),
-    );
-  }
-}
