@@ -47,6 +47,17 @@ class _SearchScreenState extends State<SearchScreen> {
     }
   }
 
+  @override
+  void didUpdateWidget(covariant SearchScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.initialCity != null &&
+        widget.initialCity != oldWidget.initialCity &&
+        widget.initialCity != _city) {
+      _city = widget.initialCity!;
+      _workers = _load();
+    }
+  }
+
   Future<List<Worker>> _load() => _repository.getWorkers(
         city: _city,
         categoryId: _categoryId,
