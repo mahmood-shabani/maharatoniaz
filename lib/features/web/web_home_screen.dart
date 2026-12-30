@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../data/service_categories.dart';
+import '../../data/iran_locations.dart';
 import '../../models/worker.dart';
 import '../../services/city_store.dart';
 import '../../services/marketplace_repository.dart';
@@ -98,23 +99,176 @@ class _WebHomeScreenState extends State<WebHomeScreen> {
     child: Icon(Icons.handyman_rounded, color: Colors.white, size: size * .55),
   );
 
-  Widget _cityPicker({bool onDark = false}) => PopupMenuButton<String>(
-    tooltip: 'انتخاب شهر',
-    onSelected: _selectCity,
-    color: Colors.white,
-    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-    itemBuilder: (context) => _cities.map((city) => PopupMenuItem<String>(
-      value: city,
-      child: Row(children: [
-        Icon(city == _city ? Icons.radio_button_checked : Icons.location_on_outlined,
-          size: 17, color: city == _city ? _blue : _muted),
-        const SizedBox(width: 9),
-        Text(city, style: TextStyle(
-          color: city == _city ? _blue : _ink,
-          fontWeight: city == _city ? FontWeight.w800 : FontWeight.w500,
-        )),
-      ]),
-    )).toList(),
+  Future<void> _openCityPicker({bool onDark = false}) async {
+    var selectedProvince = iranProvinces.firstWhere(
+      (province) => iranProvinceCities[province]!.contains(_city),
+      orElse: () => 'تهران',
+    );
+    var query = '';
+    final searchController = TextEditingController();
+    final selectedCity = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, setDialogState) {
+          final provinceCities = iranProvinceCities[selectedProvince] ?? const <String>[];
+          final normalizedQuery = query.trim().toLowerCase();
+          final visibleCities = provinceCities.where((city) =>
+            city.toLowerCase().contains(normalizedQuery)).toList();
+          return Dialog(
+            backgroundColor: Colors.white,
+            insetPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 24),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+            child: SizedBox(
+              width: 460,
+              height: MediaQuery.sizeOf(context).height * .78,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(18, 18, 18, 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(children: [
+                      Container(
+                        width: 42, height: 42,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFEAF3FB),
+                          borderRadius: BorderRadius.circular(13),
+                        ),
+                        child: const Icon(Icons.location_city_rounded, color: _blue),
+                      ),
+                      const SizedBox(width: 11),
+                      const Expanded(child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('انتخاب موقعیت', style: TextStyle(
+                            color: _navy, fontSize: 17, fontWeight: FontWeight.w900,
+                          )),
+                          SizedBox(height: 3),
+                          Text('ابتدا استان و سپس شهر را انتخاب کن', style: TextStyle(
+                            color: _muted, fontSize: 11,
+                          )),
+                        ],
+                      )),
+                      IconButton(
+                        tooltip: 'بستن',
+                        onPressed: () => Navigator.pop(dialogContext),
+                        icon: const Icon(Icons.close_rounded, color: _muted),
+                      ),
+                    ]),
+                    const SizedBox(height: 18),
+                    const Text('استان', style: TextStyle(
+                      color: _ink, fontSize: 12, fontWeight: FontWeight.w800,
+                    )),
+                    const SizedBox(height: 7),
+                    DropdownButtonFormField<String>(
+                      value: selectedProvince,
+                      isExpanded: true,
+                      decoration: InputDecoration(
+                        filled: true,
+                        fillColor: const Color(0xFFF6F8FB),
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 13, vertical: 12),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(13),
+                          borderSide: const BorderSide(color: _line),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(13),
+                          borderSide: const BorderSide(color: _line),
+                        ),
+                      ),
+                      items: iranProvinces.map((province) => DropdownMenuItem(
+                        value: province,
+                        child: Text(province, style: const TextStyle(fontSize: 13)),
+                      )).toList(),
+                      onChanged: (province) {
+                        if (province == null) return;
+                        setDialogState(() {
+                          selectedProvince = province;
+                          query = '';
+                          searchController.clear();
+                        });
+                      },
+                    ),
+                    const SizedBox(height: 13),
+                    TextField(
+                      controller: searchController,
+                      onChanged: (value) => setDialogState(() => query = value),
+                      decoration: InputDecoration(
+                        hintText: 'جست‌وجوی شهر در استان انتخاب‌شده',
+                        hintStyle: const TextStyle(fontSize: 12, color: Color(0xFF9AA7B4)),
+                        prefixIcon: const Icon(Icons.search_rounded, color: _blue),
+                        suffixIcon: query.isEmpty ? null : IconButton(
+                          onPressed: () {
+                            searchController.clear();
+                            setDialogState(() => query = '');
+                          },
+                          icon: const Icon(Icons.close_rounded, size: 18),
+                        ),
+                        filled: true,
+                        fillColor: const Color(0xFFF6F8FB),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(13),
+                          borderSide: const BorderSide(color: _line),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(13),
+                          borderSide: const BorderSide(color: _line),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 9),
+                    Row(children: [
+                      Text(selectedProvince, style: const TextStyle(
+                        color: _muted, fontSize: 11, fontWeight: FontWeight.w700,
+                      )),
+                      const Spacer(),
+                      Text('${visibleCities.length} شهر', style: const TextStyle(
+                        color: _muted, fontSize: 10,
+                      )),
+                    ]),
+                    const SizedBox(height: 5),
+                    Expanded(
+                      child: visibleCities.isEmpty
+                        ? const Center(child: Text('شهری با این نام پیدا نشد.',
+                            style: TextStyle(color: _muted, fontSize: 12)))
+                        : ListView.separated(
+                            itemCount: visibleCities.length,
+                            separatorBuilder: (_, __) => const Divider(height: 1, color: _line),
+                            itemBuilder: (context, index) {
+                              final city = visibleCities[index];
+                              final isSelected = city == _city;
+                              return ListTile(
+                                dense: true,
+                                contentPadding: const EdgeInsets.symmetric(horizontal: 7),
+                                leading: Icon(
+                                  isSelected ? Icons.check_circle_rounded : Icons.location_on_outlined,
+                                  color: isSelected ? _blue : _muted,
+                                  size: 19,
+                                ),
+                                title: Text(city, style: TextStyle(
+                                  color: isSelected ? _blue : _ink,
+                                  fontSize: 12,
+                                  fontWeight: isSelected ? FontWeight.w900 : FontWeight.w600,
+                                )),
+                                onTap: () => Navigator.pop(dialogContext, city),
+                              );
+                            },
+                          ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+    searchController.dispose();
+    if (selectedCity != null) _selectCity(selectedCity);
+  }
+
+  Widget _cityPicker({bool onDark = false}) => InkWell(
+    onTap: () => _openCityPicker(onDark: onDark),
+    borderRadius: BorderRadius.circular(12),
     child: Container(
       padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9),
       decoration: BoxDecoration(
