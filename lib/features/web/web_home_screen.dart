@@ -27,10 +27,6 @@ class _WebHomeScreenState extends State<WebHomeScreen> {
   static const _muted = Color(0xFF718096);
   static const _line = Color(0xFFE7EDF3);
   static const _canvas = Color(0xFFF5F8FC);
-  static const _cities = <String>[
-    'تهران', 'کرج', 'مشهد', 'اصفهان', 'شیراز', 'تبریز', 'اهواز',
-    'قم', 'رشت', 'کرمانشاه', 'اراک', 'یزد', 'آبادان', 'خرمشهر',
-  ];
 
   final _repository = MarketplaceRepository();
   final _searchController = TextEditingController();
