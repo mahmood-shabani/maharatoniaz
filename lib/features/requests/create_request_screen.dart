@@ -24,6 +24,7 @@ class _CreateRequestScreenState extends State<CreateRequestScreen> {
   final _repository = MarketplaceRepository();
   final _imagePicker = ImagePicker();
   final List<XFile> _projectImages = [];
+  // Keep decoded bytes for previews so the same UI works on mobile and web.
   final List<Uint8List> _projectImagePreviews = [];
 
   List<Map<String, dynamic>> _categories = [];
