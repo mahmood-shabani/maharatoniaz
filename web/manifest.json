@@ -1,0 +1,10 @@
+{
+  "name": "مهارت و نیاز",
+  "short_name": "مهارت و نیاز",
+  "start_url": "/app/",
+  "scope": "/app/",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#17324D",
+  "description": "جست‌وجو و ارتباط با استادکاران و متخصصان خدماتی"
+}
