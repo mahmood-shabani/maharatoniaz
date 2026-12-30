@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../data/service_categories.dart';
@@ -34,6 +35,9 @@ class _WebHomeScreenState extends State<WebHomeScreen> {
   String _city = 'تهران';
   int _section = 0;
   late Future<List<Worker>> _workersFuture;
+  String? _appDownloadUrl;
+  String? _appVersionLabel;
+  bool _appDownloadLoading = true;
 
   bool get _compact => MediaQuery.sizeOf(context).width < 720;
 
@@ -41,6 +45,7 @@ class _WebHomeScreenState extends State<WebHomeScreen> {
   void initState() {
     super.initState();
     _workersFuture = _repository.getWorkers(city: _city);
+    _loadLatestAppRelease();
     CityStore().getWebSelectedCity().then((city) {
       if (!mounted) return;
       setState(() {
@@ -54,6 +59,40 @@ class _WebHomeScreenState extends State<WebHomeScreen> {
   void dispose() {
     _searchController.dispose();
     super.dispose();
+  }
+
+  Future<void> _loadLatestAppRelease() async {
+    try {
+      final client = Supabase.instance.client;
+      final release = await client
+          .from('app_releases')
+          .select('version,build_number,object_path')
+          .eq('is_current', true)
+          .order('published_at', ascending: false)
+          .limit(1)
+          .maybeSingle();
+      if (!mounted) return;
+      if (release == null || (release['object_path'] as String?)?.isNotEmpty != true) {
+        setState(() => _appDownloadLoading = false);
+        return;
+      }
+      final objectPath = release['object_path'] as String;
+      final url = client.storage.from('app-releases').getPublicUrl(objectPath);
+      setState(() {
+        _appDownloadUrl = url;
+        _appVersionLabel = 'نسخه ${release['version']} · ساخت ${release['build_number']}';
+        _appDownloadLoading = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _appDownloadLoading = false);
+    }
+  }
+
+  String get _appDownloadStatus {
+    if (_appDownloadLoading) return 'در حال دریافت اطلاعات آخرین نسخه…';
+    if (_appDownloadUrl == null) return 'فعلاً نسخه‌ای برای دانلود منتشر نشده است.';
+    return '${_appVersionLabel ?? 'آخرین نسخه'} آماده دانلود است.';
   }
 
   void _selectCity(String city) {
@@ -880,11 +919,14 @@ class _WebHomeScreenState extends State<WebHomeScreen> {
                 const SizedBox(height: 6),
                 const Text('برای دسترسی سریع‌تر، نسخه اندروید برنامه را نصب کن.',
                   style: TextStyle(color: Color(0xFFD8E8F5), fontSize: 11, height: 1.8)),
+                const SizedBox(height: 5),
+                Text(_appDownloadStatus,
+                  style: const TextStyle(color: Color(0xFFB9DFFF), fontSize: 10)),
                 const SizedBox(height: 14),
                 FilledButton.icon(
-                  onPressed: _downloadApp,
+                  onPressed: _appDownloadUrl == null ? null : _downloadApp,
                   icon: const Icon(Icons.download_rounded, size: 18),
-                  label: const Text('دانلود نسخه اندروید'),
+                  label: Text(_appDownloadLoading ? 'در حال بررسی نسخه…' : 'دانلود نسخه اندروید'),
                   style: FilledButton.styleFrom(
                     backgroundColor: Colors.white,
                     foregroundColor: _navy,
@@ -905,13 +947,16 @@ class _WebHomeScreenState extends State<WebHomeScreen> {
                       SizedBox(height: 6),
                       Text('برای دسترسی سریع‌تر، نسخه اندروید برنامه را نصب کن.',
                         style: TextStyle(color: Color(0xFFD8E8F5), fontSize: 12)),
+                      SizedBox(height: 5),
+                      Text(_appDownloadStatus,
+                        style: TextStyle(color: Color(0xFFB9DFFF), fontSize: 10)),
                     ],
                   ),
                 ),
                 FilledButton.icon(
-                  onPressed: _downloadApp,
+                  onPressed: _appDownloadUrl == null ? null : _downloadApp,
                   icon: const Icon(Icons.download_rounded, size: 18),
-                  label: const Text('دانلود نسخه اندروید'),
+                  label: Text(_appDownloadLoading ? 'در حال بررسی نسخه…' : 'دانلود نسخه اندروید'),
                   style: FilledButton.styleFrom(
                     backgroundColor: Colors.white,
                     foregroundColor: _navy,
@@ -924,9 +969,10 @@ class _WebHomeScreenState extends State<WebHomeScreen> {
   }
 
   Future<void> _downloadApp() async {
-    final uri = Uri.parse(
-      'https://github.com/mahmood-shabani/maharatoniaz/releases/download/v0.5.18-build-85/maharatoniaz-v0.5.18-build-85-release.apk',
-    );
+    final url = _appDownloadUrl;
+    if (url == null) return;
+    final uri = Uri.tryParse(url);
+    if (uri == null) return;
     await launchUrl(uri, webOnlyWindowName: '_blank');
   }
 
