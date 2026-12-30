@@ -23,7 +23,7 @@ class _CreateRequestScreenState extends State<CreateRequestScreen> {
   final _description = TextEditingController();
   final _repository = MarketplaceRepository();
   final _imagePicker = ImagePicker();
-  List<XFile> _projectImages = [];
+  final List<XFile> _projectImages = [];
   final List<Uint8List> _projectImagePreviews = [];
 
   List<Map<String, dynamic>> _categories = [];
@@ -131,8 +131,7 @@ class _CreateRequestScreenState extends State<CreateRequestScreen> {
       _show('پایگاه داده هنوز فعال و پیکربندی نشده است؛ درخواست ذخیره نشد.');
       return;
     }
-    for (final image in _projectImages) {
-      final bytes = await image.readAsBytes();
+    for (final bytes in _projectImagePreviews) {
       if (bytes.length > MediaStorageService.maxImageBytes) {
         _show('حجم هر تصویر باید حداکثر ۵۱۲ کیلوبایت باشد. تصویر بزرگ‌تر را حذف یا کوچک‌تر انتخاب کنید.');
         return;
