@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../data/service_categories.dart';
@@ -22,7 +23,7 @@ class _SearchScreenState extends State<SearchScreen> {
   final _searchController = TextEditingController();
   final _repository = MarketplaceRepository();
   String? _categoryId;
-  String _city = 'آبادان';
+  String _city = 'تهران';
   late Future<List<Worker>> _workers;
 
   @override
@@ -30,15 +31,20 @@ class _SearchScreenState extends State<SearchScreen> {
     super.initState();
     _categoryId = widget.initialCategoryId;
     _searchController.text = widget.initialQuery ?? '';
-    _city = widget.initialCity ?? 'آبادان';
+    _city = widget.initialCity ?? (kIsWeb ? 'تهران' : 'آبادان');
     _workers = _load();
-    CityStore().getSelectedCity().then((city) {
-      if (!mounted) return;
-      setState(() {
-        _city = widget.initialCity ?? city;
-        _workers = _load();
+    if (widget.initialCity == null) {
+      final storedCity = kIsWeb
+          ? CityStore().getWebSelectedCity()
+          : CityStore().getSelectedCity();
+      storedCity.then((city) {
+        if (!mounted) return;
+        setState(() {
+          _city = city;
+          _workers = _load();
+        });
       });
-    });
+    }
   }
 
   Future<List<Worker>> _load() => _repository.getWorkers(
