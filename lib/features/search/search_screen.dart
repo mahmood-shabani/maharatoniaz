@@ -11,7 +11,8 @@ class SearchScreen extends StatefulWidget {
   const SearchScreen({super.key, this.initialCategoryId, this.initialCity, this.initialQuery});
 
   final String? initialCategoryId;
-  final String? initialCity;\n  final String? initialQuery;
+  final String? initialCity;
+  final String? initialQuery;
 
   @override
   State<SearchScreen> createState() => _SearchScreenState();
@@ -27,7 +28,8 @@ class _SearchScreenState extends State<SearchScreen> {
   @override
   void initState() {
     super.initState();
-    _categoryId = widget.initialCategoryId;\n    _searchController.text = widget.initialQuery ?? '';
+    _categoryId = widget.initialCategoryId;
+    _searchController.text = widget.initialQuery ?? '';
     _city = widget.initialCity ?? 'آبادان';
     _workers = _load();
     CityStore().getSelectedCity().then((city) {
