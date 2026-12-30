@@ -390,6 +390,76 @@ class _WebHomeScreenState extends State<WebHomeScreen> {
     ],
   );
 
+  // Website-only category artwork: intentionally independent from the app's icon set.
+  IconData _webCategoryIcon(String id) {
+    switch (id) {
+      case 'motorcycle':
+        return Icons.two_wheeler_rounded;
+      case 'automotive':
+        return Icons.directions_car_filled_rounded;
+      case 'heavy_machinery':
+        return Icons.agriculture_rounded;
+      case 'machining':
+        return Icons.precision_manufacturing_rounded;
+      case 'spare_parts':
+        return Icons.settings_suggest_rounded;
+      case 'construction':
+        return Icons.construction_rounded;
+      case 'electrical':
+        return Icons.electrical_services_rounded;
+      case 'plumbing':
+        return Icons.plumbing_rounded;
+      case 'welding':
+        return Icons.handyman_rounded;
+      case 'cooling':
+        return Icons.ac_unit_rounded;
+      case 'painting':
+        return Icons.format_paint_rounded;
+      case 'services':
+        return Icons.home_repair_service_rounded;
+      default:
+        return Icons.grid_view_rounded;
+    }
+  }
+
+  Color _webCategoryAccent(String id) {
+    switch (id) {
+      case 'motorcycle':
+      case 'automotive':
+        return const Color(0xFF1769AA);
+      case 'heavy_machinery':
+      case 'machining':
+      case 'welding':
+        return const Color(0xFF287C78);
+      case 'spare_parts':
+      case 'electrical':
+        return const Color(0xFF6A63A8);
+      case 'construction':
+      case 'plumbing':
+        return const Color(0xFFB47735);
+      case 'cooling':
+        return const Color(0xFF3986B7);
+      case 'painting':
+        return const Color(0xFFB45F83);
+      default:
+        return const Color(0xFF607D91);
+    }
+  }
+
+  Widget _webCategoryIconTile(String id, {double size = 42}) {
+    final accent = _webCategoryAccent(id);
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: accent.withOpacity(.10),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: accent.withOpacity(.12)),
+      ),
+      child: Icon(_webCategoryIcon(id), color: accent, size: size * .54),
+    );
+  }
+
   Widget _categoryGrid() => LayoutBuilder(builder: (context, constraints) {
     final compact = constraints.maxWidth < 560;
     final count = compact ? 2 : constraints.maxWidth < 900 ? 3 : constraints.maxWidth < 1160 ? 4 : 6;
@@ -422,27 +492,13 @@ class _WebHomeScreenState extends State<WebHomeScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Container(
-                          width: 39, height: 39,
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFEAF3FB),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Icon(item.icon, color: _blue, size: 22),
-                        ),
+                        _webCategoryIconTile(item.id, size: 42),
                         Text(item.title, maxLines: 2, overflow: TextOverflow.ellipsis,
                           style: const TextStyle(fontSize: 11, height: 1.5, fontWeight: FontWeight.w800, color: _ink)),
                       ],
                     )
                   : Row(children: [
-                      Container(
-                        width: 42, height: 42,
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFEAF3FB),
-                          borderRadius: BorderRadius.circular(13),
-                        ),
-                        child: Icon(item.icon, color: _blue, size: 23),
-                      ),
+                      _webCategoryIconTile(item.id, size: 46),
                       const SizedBox(width: 10),
                       Expanded(child: Text(item.title, maxLines: 2, overflow: TextOverflow.ellipsis,
                         style: const TextStyle(fontSize: 11, height: 1.5, fontWeight: FontWeight.w800, color: _ink))),
