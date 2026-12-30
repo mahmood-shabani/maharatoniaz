@@ -267,7 +267,7 @@ class _WebHomeScreenState extends State<WebHomeScreen> {
               ),
               SizedBox(height: compact ? 19 : 24),
               Text(
-                compact ? 'متخصص موردنظرت را\\nپیدا کن، با خیال راحت' : 'برای هر نیازی،\\nیک مهارت قابل اعتماد',
+                compact ? 'متخصص موردنظرت را\nپیدا کن، با خیال راحت' : 'برای هر نیازی،\nیک مهارت قابل اعتماد',
                 style: TextStyle(
                   color: Colors.white,
                   fontSize: compact ? 27 : 39,
@@ -278,7 +278,7 @@ class _WebHomeScreenState extends State<WebHomeScreen> {
               ),
               const SizedBox(height: 10),
               Text(
-                'تخصص‌ها را جست‌وجو کن، نمونه‌کارها را ببین و\\nبا استادکار مناسب ارتباط بگیر.',
+                'تخصص‌ها را جست‌وجو کن، نمونه‌کارها را ببین و\nبا استادکار مناسب ارتباط بگیر.',
                 style: TextStyle(
                   color: const Color(0xFFD8E8F5),
                   fontSize: compact ? 12 : 14,
