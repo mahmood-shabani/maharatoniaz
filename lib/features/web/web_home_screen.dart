@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../data/service_categories.dart';
 import '../../data/iran_locations.dart';
@@ -352,10 +353,17 @@ class _WebHomeScreenState extends State<WebHomeScreen> {
             ] else ...[
               _cityPicker(),
               const SizedBox(width: 7),
-              IconButton(
-                tooltip: 'حساب کاربری',
-                onPressed: () => _openSection(4),
-                icon: const Icon(Icons.account_circle_outlined, color: _navy, size: 27),
+              PopupMenuButton<int>(
+                tooltip: 'منوی سایت',
+                onSelected: _openSection,
+                icon: const Icon(Icons.menu_rounded, color: _navy, size: 27),
+                itemBuilder: (context) => const [
+                  PopupMenuItem(value: 0, child: Text('صفحه اصلی')),
+                  PopupMenuItem(value: 1, child: Text('جستجوی استادکار')),
+                  PopupMenuItem(value: 2, child: Text('درخواست‌ها')),
+                  PopupMenuItem(value: 3, child: Text('پیام‌ها')),
+                  PopupMenuItem(value: 4, child: Text('حساب کاربری')),
+                ],
               ),
             ],
           ]),
@@ -843,8 +851,83 @@ class _WebHomeScreenState extends State<WebHomeScreen> {
                   ),
                 ]),
         ),
+        const SizedBox(height: 18),
+        _appDownloadBanner(),
       ],
     );
+  }
+
+  Widget _appDownloadBanner() {
+    final compact = _compact;
+    return Container(
+      padding: EdgeInsets.all(compact ? 18 : 24),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [_navy, Color(0xFF174D75)],
+          begin: Alignment.topRight,
+          end: Alignment.bottomLeft,
+        ),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: compact
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Icon(Icons.phone_android_rounded, color: Color(0xFFB9DFFF), size: 30),
+                const SizedBox(height: 10),
+                const Text('مهارت و نیاز؛ همیشه همراهت',
+                  style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w900)),
+                const SizedBox(height: 6),
+                const Text('برای دسترسی سریع‌تر، نسخه اندروید برنامه را نصب کن.',
+                  style: TextStyle(color: Color(0xFFD8E8F5), fontSize: 11, height: 1.8)),
+                const SizedBox(height: 14),
+                FilledButton.icon(
+                  onPressed: _downloadApp,
+                  icon: const Icon(Icons.download_rounded, size: 18),
+                  label: const Text('دانلود نسخه اندروید'),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: Colors.white,
+                    foregroundColor: _navy,
+                  ),
+                ),
+              ],
+            )
+          : Row(
+              children: [
+                const Icon(Icons.phone_android_rounded, color: Color(0xFFB9DFFF), size: 38),
+                const SizedBox(width: 16),
+                const Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('مهارت و نیاز؛ همیشه همراهت',
+                        style: TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w900)),
+                      SizedBox(height: 6),
+                      Text('برای دسترسی سریع‌تر، نسخه اندروید برنامه را نصب کن.',
+                        style: TextStyle(color: Color(0xFFD8E8F5), fontSize: 12)),
+                    ],
+                  ),
+                ),
+                FilledButton.icon(
+                  onPressed: _downloadApp,
+                  icon: const Icon(Icons.download_rounded, size: 18),
+                  label: const Text('دانلود نسخه اندروید'),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: Colors.white,
+                    foregroundColor: _navy,
+                    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 15),
+                  ),
+                ),
+              ],
+            ),
+    );
+  }
+
+  Future<void> _downloadApp() async {
+    final uri = Uri.parse(
+      'https://github.com/mahmood-shabani/maharatoniaz/releases/download/v0.5.18-build-85/maharatoniaz-v0.5.18-build-85-release.apk',
+    );
+    await launchUrl(uri, webOnlyWindowName: '_blank');
   }
 
   Widget _content() {
@@ -861,22 +944,6 @@ class _WebHomeScreenState extends State<WebHomeScreen> {
         return _home();
     }
   }
-
-  Widget _mobileNav() => NavigationBar(
-    selectedIndex: _section,
-    onDestinationSelected: _openSection,
-    backgroundColor: Colors.white,
-    indicatorColor: const Color(0xFFEAF3FB),
-    height: 66,
-    labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-    destinations: const [
-      NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home_rounded), label: 'خانه'),
-      NavigationDestination(icon: Icon(Icons.search_rounded), label: 'جستجو'),
-      NavigationDestination(icon: Icon(Icons.assignment_outlined), label: 'درخواست‌ها'),
-      NavigationDestination(icon: Icon(Icons.forum_outlined), label: 'پیام‌ها'),
-      NavigationDestination(icon: Icon(Icons.person_outline), label: 'حساب'),
-    ],
-  );
 
   @override
   Widget build(BuildContext context) {
@@ -971,21 +1038,19 @@ class _WebHomeScreenState extends State<WebHomeScreen> {
               ),
             ),
           ),
-          if (compact)
-            _mobileNav()
-          else
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(vertical: 17),
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                border: Border(top: BorderSide(color: _line)),
-              ),
-              child: const Center(
-                child: Text('مهارت و نیاز  •  بستری برای یافتن و معرفی خدمات تخصصی',
-                  style: TextStyle(fontSize: 11, color: _muted)),
-              ),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(vertical: 17, horizontal: 16),
+            decoration: const BoxDecoration(
+              color: Colors.white,
+              border: Border(top: BorderSide(color: _line)),
             ),
+            child: const Center(
+              child: Text('مهارت و نیاز  •  بستری برای یافتن و معرفی خدمات تخصصی',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 11, color: _muted)),
+            ),
+          ),
         ]),
       ),
     );
