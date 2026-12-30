@@ -938,11 +938,11 @@ class _WebHomeScreenState extends State<WebHomeScreen> {
               children: [
                 const Icon(Icons.phone_android_rounded, color: Color(0xFFB9DFFF), size: 38),
                 const SizedBox(width: 16),
-                const Expanded(
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('مهارت و نیاز؛ همیشه همراهت',
+                      const Text('مهارت و نیاز؛ همیشه همراهت',
                         style: TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w900)),
                       SizedBox(height: 6),
                       Text('برای دسترسی سریع‌تر، نسخه اندروید برنامه را نصب کن.',
