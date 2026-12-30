@@ -21,17 +21,17 @@ class _WebHomeScreenState extends State<WebHomeScreen> {
   final _searchController = TextEditingController();
   String _city = 'آبادان';
   int _section = 0;
-  late Future<List<Worker>> _workers;
+  late Future<List<Worker>> _workersFuture;
 
   @override
   void initState() {
     super.initState();
-    _workers = _repository.getWorkers(city: _city);
+    _workersFuture = _repository.getWorkers(city: _city);
     CityStore().getSelectedCity().then((city) {
       if (!mounted) return;
       setState(() {
         _city = city;
-        _workers = _repository.getWorkers(city: _city);
+        _workersFuture = _repository.getWorkers(city: _city);
       });
     });
   }
@@ -160,8 +160,8 @@ class _WebHomeScreenState extends State<WebHomeScreen> {
     );
   });
 
-  Widget _workers() => FutureBuilder<List<Worker>>(
-    future: _workers,
+  Widget _workerCards() => FutureBuilder<List<Worker>>(
+    future: _workersFuture,
     builder: (context, snapshot) {
       if (snapshot.connectionState == ConnectionState.waiting) return const Padding(padding: EdgeInsets.all(36), child: Center(child: CircularProgressIndicator()));
       if (snapshot.hasError) return Text(_repository.workersLoadErrorMessage(snapshot.error!));
@@ -224,7 +224,7 @@ class _WebHomeScreenState extends State<WebHomeScreen> {
     const SizedBox(height: 16), _categories(), const SizedBox(height: 36),
     _heading('استادکاران ' + _city, 'پروفایل‌ها، سابقه و امتیازها را بررسی و مقایسه کن.',
       action: TextButton(onPressed: () => setState(() => _section = 1), child: const Text('جستجوی پیشرفته'))),
-    const SizedBox(height: 16), _workers(), const SizedBox(height: 30),
+    const SizedBox(height: 16), _workerCards(), const SizedBox(height: 30),
     Container(padding: const EdgeInsets.all(24), decoration: BoxDecoration(color: const Color(0xFFF0F6FB), borderRadius: BorderRadius.circular(18)),
       child: Row(children: [
         const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
