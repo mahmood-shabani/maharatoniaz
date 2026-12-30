@@ -16,9 +16,9 @@ class MaharatoniazApp extends StatelessWidget {
       theme: AppTheme.light,
       home: LayoutBuilder(
         builder: (context, constraints) {
-          // A desktop browser gets a dedicated marketplace layout. The
-          // installed app and narrow mobile-browser layout keep the mobile UI.
-          if (kIsWeb && constraints.maxWidth >= 900) {
+          // Every browser width gets the web experience; the installed app
+          // continues to use the native mobile home screen.
+          if (kIsWeb) {
             return const WebHomeScreen();
           }
           return const Directionality(
