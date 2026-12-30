@@ -52,8 +52,18 @@ header{background:rgba(255,255,255,.96);border-bottom:1px solid var(--line);posi
 nav{height:76px;display:flex;align-items:center;justify-content:space-between;gap:24px}
 .brand{display:flex;align-items:center;gap:11px;font-size:22px;font-weight:900;color:var(--navy)}
 .logo{width:42px;height:42px;flex:0 0 42px;object-fit:contain;border-radius:12px;display:block}
-.links{display:flex;align-items:center;gap:26px;color:#486581;font-size:14px}.links a:hover{color:var(--teal)}
-.nav-cta{background:var(--navy);color:white;padding:9px 18px;border-radius:11px;font-size:13px}
+.nav-menu{position:relative}
+.menu-trigger{display:inline-flex;align-items:center;gap:9px;border:1px solid #dce6ee;background:#fff;color:var(--navy);padding:10px 16px;border-radius:12px;font:700 14px Tahoma,Arial,sans-serif;cursor:pointer;transition:.2s}
+.menu-trigger:hover,.menu-trigger[aria-expanded="true"]{border-color:#9fcfc4;background:#f1faf7}
+.menu-trigger .chevron{width:8px;height:8px;border-left:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .2s;margin-top:-4px}
+.menu-trigger[aria-expanded="true"] .chevron{transform:rotate(135deg);margin-top:4px}
+.menu-panel{position:absolute;top:calc(100% + 12px);right:0;width:245px;padding:9px;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 45px #102a4322;display:none;z-index:20}
+.menu-panel.open{display:grid;animation:menuIn .16s ease-out}
+.menu-panel a{display:flex;align-items:center;padding:11px 13px;border-radius:10px;color:#486581;font-size:14px;transition:background .15s,color .15s}
+.menu-panel a:hover,.menu-panel a:focus-visible{background:#edf7f4;color:#087e70;outline:none}
+.menu-panel .menu-divider{height:1px;background:var(--line);margin:5px 8px}
+@keyframes menuIn{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+.nav-cta{background:var(--navy);color:white;padding:9px 18px;border-radius:11px;font-size:13px;white-space:nowrap}
 .hero{background:radial-gradient(circle at 12% 20%,#1a789033,transparent 30%),linear-gradient(125deg,#102a43,#174d65 65%,#176b72);color:white;padding:82px 0 76px;overflow:hidden}
 .hero-grid{display:grid;grid-template-columns:1.2fr .8fr;align-items:center;gap:54px}
 .eyebrow{display:inline-flex;padding:5px 13px;border:1px solid #ffffff55;border-radius:30px;color:#c8f7eb;font-size:13px}
@@ -80,7 +90,7 @@ section{padding:72px 0}.section-head{text-align:center;max-width:700px;margin:0 
 .callout h2{color:var(--navy);margin:0 0 6px;font-size:24px}.callout p{color:var(--muted);margin:0;font-size:14px}.callout a{background:var(--teal);color:white;border-radius:12px;padding:11px 18px;white-space:nowrap;font-size:13px;font-weight:bold}
 footer{background:#0d2336;color:#d4e1ea;padding:42px 0 22px}
 .foot-grid{display:grid;grid-template-columns:1.3fr .7fr 1fr;gap:30px}.foot-brand{color:white;font-size:20px;font-weight:bold}.foot-grid p,.foot-grid a{font-size:13px;color:#a9bdcc}.foot-grid h3{font-size:14px;color:white;margin:0 0 10px}.foot-links{display:grid;gap:5px}.copyright{border-top:1px solid #ffffff1c;margin-top:28px;padding-top:15px;color:#8ca4b5;font-size:11px}
-@media(max-width:760px){.links{display:none}.hero{padding:55px 0}.hero-grid{grid-template-columns:1fr;gap:15px}.visual{min-height:230px}.orbit{width:210px;height:210px}.orbit-core{width:130px;height:130px;font-size:46px}.cards{grid-template-columns:repeat(2,1fr)}.steps{grid-template-columns:1fr;gap:0}.callout{display:block}.callout a{display:inline-block;margin-top:18px}.foot-grid{grid-template-columns:1fr;gap:18px}section{padding:55px 0}}
+@media(max-width:760px){.menu-panel{position:absolute;right:0;left:auto;width:min(280px,calc(100vw - 30px))}.hero{padding:55px 0}.hero-grid{grid-template-columns:1fr;gap:15px}.visual{min-height:230px}.orbit{width:210px;height:210px}.orbit-core{width:130px;height:130px;font-size:46px}.cards{grid-template-columns:repeat(2,1fr)}.steps{grid-template-columns:1fr;gap:0}.callout{display:block}.callout a{display:inline-block;margin-top:18px}.foot-grid{grid-template-columns:1fr;gap:18px}section{padding:55px 0}}
 @media(max-width:460px){.cards{grid-template-columns:1fr}.wrap{width:min(100% - 30px,1120px)}h1{font-size:31px}.hero p{font-size:15px}}
 .download-section{padding:58px 0;background:#f5f8fb}.download-card{display:flex;align-items:center;gap:22px;padding:27px;border:1px solid #dfe9f0;border-radius:22px;background:#fff;box-shadow:0 12px 35px #102a4309}.download-icon{width:66px;height:66px;flex:0 0 66px;border-radius:20px;background:#e8f6f2;color:#13856f;display:grid;place-items:center;font-size:31px}.download-copy{flex:1;min-width:0}.download-copy h2{margin:4px 0;color:var(--navy);font-size:23px}.download-copy p{margin:0;color:var(--muted);font-size:13px}.release-meta{margin-top:10px;color:#365b77;font-size:12px;font-weight:bold}.release-notes{margin-top:5px;color:#718096;font-size:12px;white-space:pre-line}.download-button{display:inline-flex;align-items:center;justify-content:center;background:var(--teal);color:white;padding:13px 20px;border-radius:12px;white-space:nowrap;font-size:14px;font-weight:bold}.download-button.disabled{background:#aab7c4;pointer-events:none}.download-help{margin:12px 4px 0;color:#7a8a9b;font-size:11px}@media(max-width:600px){.download-card{display:grid;grid-template-columns:58px 1fr;gap:13px;padding:18px}.download-icon{width:58px;height:58px;flex-basis:58px}.download-copy h2{font-size:19px}.download-button{grid-column:1/-1;width:100%}}
 </style>
@@ -88,7 +98,18 @@ footer{background:#0d2336;color:#d4e1ea;padding:42px 0 22px}
 <body>
 <header><div class="wrap"><nav>
 <a class="brand" href="/"><img class="logo" src="/favicon.png" alt="نشان مهارت و نیاز" width="42" height="42"><span>مهارت و نیاز</span></a>
-<div class="links"><a href="#about">درباره مهارت و نیاز</a><a href="#categories">حوزه‌های فعالیت</a><a href="#how">نحوه استفاده</a><a href="/app">نسخه تحت وب</a><a href="/terms">قوانین</a></div>
+<div class="nav-menu">
+<button class="menu-trigger" id="site-menu-trigger" type="button" aria-expanded="false" aria-controls="site-menu-panel">منوی سایت <span class="chevron" aria-hidden="true"></span></button>
+<nav class="menu-panel" id="site-menu-panel" aria-label="منوی اصلی">
+<a href="#about">صفحه اصلی و درباره ما</a>
+<a href="#categories">حوزه‌های فعالیت</a>
+<a href="#how">نحوه استفاده</a>
+<a href="/app">نسخه تحت وب</a>
+<div class="menu-divider" aria-hidden="true"></div>
+<a href="/terms">شرایط و قوانین</a>
+<a href="/privacy">حریم خصوصی</a>
+<a href="mailto:maharatoniaz@gmail.com">ارتباط با پشتیبانی</a>
+</nav></div>
 <a class="nav-cta" href="/app">ورود به نسخه تحت وب</a>
 </nav></div></header>
 <main>
@@ -136,6 +157,22 @@ footer{background:#0d2336;color:#d4e1ea;padding:42px 0 22px}
   notes.textContent=release.release_notes||'آخرین نسخه رسمی مهارت و نیاز';
   button.href='/download';button.textContent='دانلود فایل APK';button.classList.remove('disabled');button.removeAttribute('aria-disabled');
  }catch(e){meta.textContent='اطلاعات نسخه فعلاً در دسترس نیست. لطفاً کمی بعد دوباره تلاش کنید.';button.textContent='دانلود موقتاً در دسترس نیست';}
+})();
+</script>
+<script>
+(function(){
+ const trigger=document.getElementById('site-menu-trigger');
+ const panel=document.getElementById('site-menu-panel');
+ if(!trigger||!panel)return;
+ function closeMenu(){panel.classList.remove('open');trigger.setAttribute('aria-expanded','false');}
+ trigger.addEventListener('click',function(){
+  const opening=trigger.getAttribute('aria-expanded')!=='true';
+  trigger.setAttribute('aria-expanded',String(opening));
+  panel.classList.toggle('open',opening);
+ });
+ document.addEventListener('click',function(event){if(!event.target.closest('.nav-menu'))closeMenu();});
+ document.addEventListener('keydown',function(event){if(event.key==='Escape'){closeMenu();trigger.focus();}});
+ panel.querySelectorAll('a').forEach(function(link){link.addEventListener('click',closeMenu);});
 })();
 </script>
 </body></html>`;
