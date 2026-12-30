@@ -897,7 +897,75 @@ class _WebHomeScreenState extends State<WebHomeScreen> {
                         padding: EdgeInsets.symmetric(horizontal: compact ? 0 : 28, vertical: compact ? 0 : 20),
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(compact ? 0 : 18),
-                          child: ColoredBox(color: Colors.white, child: _content()),
+                          child: Theme(
+                            data: Theme.of(context).copyWith(
+                              scaffoldBackgroundColor: _canvas,
+                              appBarTheme: const AppBarTheme(
+                                backgroundColor: Colors.white,
+                                foregroundColor: _navy,
+                                elevation: 0,
+                                centerTitle: false,
+                                titleTextStyle: TextStyle(
+                                  color: _navy,
+                                  fontSize: 19,
+                                  fontWeight: FontWeight.w900,
+                                ),
+                              ),
+                              cardTheme: CardThemeData(
+                                color: Colors.white,
+                                elevation: 0,
+                                margin: EdgeInsets.zero,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(17),
+                                  side: const BorderSide(color: _line),
+                                ),
+                              ),
+                              dividerTheme: const DividerThemeData(
+                                color: _line,
+                                thickness: 1,
+                                space: 1,
+                              ),
+                              inputDecorationTheme: InputDecorationTheme(
+                                filled: true,
+                                fillColor: Colors.white,
+                                contentPadding: const EdgeInsets.symmetric(
+                                  horizontal: 15,
+                                  vertical: 14,
+                                ),
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(13),
+                                  borderSide: const BorderSide(color: _line),
+                                ),
+                                enabledBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(13),
+                                  borderSide: const BorderSide(color: _line),
+                                ),
+                                focusedBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(13),
+                                  borderSide: const BorderSide(color: _blue, width: 1.5),
+                                ),
+                              ),
+                              filledButtonTheme: FilledButtonThemeData(
+                                style: FilledButton.styleFrom(
+                                  backgroundColor: _blue,
+                                  foregroundColor: Colors.white,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 18,
+                                    vertical: 14,
+                                  ),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                ),
+                              ),
+                            ),
+                            child: Center(
+                              child: ConstrainedBox(
+                                constraints: const BoxConstraints(maxWidth: 1080),
+                                child: _content(),
+                              ),
+                            ),
+                          ),
                         ),
                       ),
               ),
