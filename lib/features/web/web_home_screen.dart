@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../data/service_categories.dart';
 import '../../models/worker.dart';
 import '../../services/city_store.dart';
@@ -9,25 +10,40 @@ import '../requests/requests_screen.dart';
 import '../search/search_screen.dart';
 import '../workers/worker_detail_screen.dart';
 
-/// Responsive web marketplace; the installed mobile app keeps its own UI.
+/// A dedicated, responsive marketplace experience for the website.
 class WebHomeScreen extends StatefulWidget {
   const WebHomeScreen({super.key});
+
   @override
   State<WebHomeScreen> createState() => _WebHomeScreenState();
 }
 
 class _WebHomeScreenState extends State<WebHomeScreen> {
+  static const _navy = Color(0xFF10283F);
+  static const _blue = Color(0xFF1769AA);
+  static const _blueDark = Color(0xFF10558F);
+  static const _ink = Color(0xFF1D3145);
+  static const _muted = Color(0xFF718096);
+  static const _line = Color(0xFFE7EDF3);
+  static const _canvas = Color(0xFFF5F8FC);
+  static const _cities = <String>[
+    'تهران', 'کرج', 'مشهد', 'اصفهان', 'شیراز', 'تبریز', 'اهواز',
+    'قم', 'رشت', 'کرمانشاه', 'اراک', 'یزد', 'آبادان', 'خرمشهر',
+  ];
+
   final _repository = MarketplaceRepository();
   final _searchController = TextEditingController();
-  String _city = 'آبادان';
+  String _city = 'تهران';
   int _section = 0;
   late Future<List<Worker>> _workersFuture;
+
+  bool get _compact => MediaQuery.sizeOf(context).width < 720;
 
   @override
   void initState() {
     super.initState();
     _workersFuture = _repository.getWorkers(city: _city);
-    CityStore().getSelectedCity().then((city) {
+    CityStore().getWebSelectedCity().then((city) {
       if (!mounted) return;
       setState(() {
         _city = city;
@@ -42,238 +58,662 @@ class _WebHomeScreenState extends State<WebHomeScreen> {
     super.dispose();
   }
 
+  void _selectCity(String city) {
+    if (city == _city) return;
+    setState(() {
+      _city = city;
+      _workersFuture = _repository.getWorkers(city: city);
+    });
+    CityStore().saveWebSelectedCity(city);
+  }
+
   void _search({String? categoryId}) {
     Navigator.of(context).push(MaterialPageRoute(
-      builder: (_) => SearchScreen(initialCategoryId: categoryId, initialCity: _city, initialQuery: _searchController.text.trim()),
+      builder: (_) => SearchScreen(
+        initialCategoryId: categoryId,
+        initialCity: _city,
+        initialQuery: _searchController.text.trim(),
+      ),
     ));
   }
 
-  Widget _nav(String title, int index, IconData icon) {
+  void _openSection(int index) {
+    setState(() => _section = index);
+  }
+
+  Widget _brandMark({double size = 44}) => Container(
+    width: size,
+    height: size,
+    decoration: BoxDecoration(
+      gradient: const LinearGradient(
+        colors: [_blue, _blueDark],
+        begin: Alignment.topRight,
+        end: Alignment.bottomLeft,
+      ),
+      borderRadius: BorderRadius.circular(size * .28),
+      boxShadow: [
+        BoxShadow(color: _blue.withOpacity(.19), blurRadius: 16, offset: const Offset(0, 6)),
+      ],
+    ),
+    child: Icon(Icons.handyman_rounded, color: Colors.white, size: size * .55),
+  );
+
+  Widget _cityPicker({bool onDark = false}) => PopupMenuButton<String>(
+    tooltip: 'انتخاب شهر',
+    onSelected: _selectCity,
+    color: Colors.white,
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+    itemBuilder: (context) => _cities.map((city) => PopupMenuItem<String>(
+      value: city,
+      child: Row(children: [
+        Icon(city == _city ? Icons.radio_button_checked : Icons.location_on_outlined,
+          size: 17, color: city == _city ? _blue : _muted),
+        const SizedBox(width: 9),
+        Text(city, style: TextStyle(
+          color: city == _city ? _blue : _ink,
+          fontWeight: city == _city ? FontWeight.w800 : FontWeight.w500,
+        )),
+      ]),
+    )).toList(),
+    child: Container(
+      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9),
+      decoration: BoxDecoration(
+        color: onDark ? Colors.white.withOpacity(.10) : const Color(0xFFF3F7FB),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: onDark ? Colors.white.withOpacity(.18) : _line),
+      ),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        Icon(Icons.location_on_outlined, size: 17, color: onDark ? Colors.white : _blue),
+        const SizedBox(width: 5),
+        Text(_city, style: TextStyle(
+          fontSize: 12, fontWeight: FontWeight.w800,
+          color: onDark ? Colors.white : _ink,
+        )),
+        const SizedBox(width: 3),
+        Icon(Icons.keyboard_arrow_down, size: 17, color: onDark ? Colors.white70 : _muted),
+      ]),
+    ),
+  );
+
+  Widget _navItem(String title, int index, IconData icon) {
     final active = _section == index;
     return TextButton.icon(
-      onPressed: () => setState(() => _section = index),
+      onPressed: () => _openSection(index),
       icon: Icon(icon, size: 18),
       label: Text(title),
       style: TextButton.styleFrom(
-        foregroundColor: active ? const Color(0xFF1769AA) : const Color(0xFF536273),
+        foregroundColor: active ? _blue : const Color(0xFF526477),
         backgroundColor: active ? const Color(0xFFEAF3FB) : Colors.transparent,
         padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 13),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
     );
   }
 
   Widget _header() => Container(
-    decoration: const BoxDecoration(color: Colors.white, border: Border(bottom: BorderSide(color: Color(0xFFE7ECF1)))),
-    child: Center(child: ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 1320),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 12),
-        child: Row(children: [
-          Container(width: 42, height: 42, decoration: BoxDecoration(color: const Color(0xFFEAF3FB), borderRadius: BorderRadius.circular(12)),
-            child: const Icon(Icons.handyman_outlined, color: Color(0xFF1769AA), size: 25)),
-          const SizedBox(width: 10),
-          const Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-            Text('مهارت و نیاز', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: Color(0xFF172B3D))),
-            Text('بازار آنلاین خدمات تخصصی', style: TextStyle(fontSize: 10, color: Color(0xFF788797))),
-          ]),
-          const SizedBox(width: 30),
-          _nav('صفحه اصلی', 0, Icons.home_outlined),
-          _nav('جستجوی استادکار', 1, Icons.search),
-          _nav('درخواست‌ها', 2, Icons.assignment_outlined),
-          _nav('پیام‌ها', 3, Icons.forum_outlined),
-          const Spacer(),
-          OutlinedButton.icon(
-            onPressed: () => setState(() => _section = 4),
-            icon: const Icon(Icons.person_outline, size: 18),
-            label: const Text('حساب کاربری'),
-            style: OutlinedButton.styleFrom(foregroundColor: const Color(0xFF17324D), side: const BorderSide(color: Color(0xFFD8E1E9)),
-              padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 14), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11))),
-          ),
-        ]),
-      ),
-    )),
-  );
-
-  Widget _hero() => Container(
-    width: double.infinity,
-    padding: const EdgeInsets.fromLTRB(34, 36, 34, 30),
-    decoration: BoxDecoration(
-      gradient: const LinearGradient(colors: [Color(0xFF102C45), Color(0xFF1769AA)], begin: Alignment.topRight, end: Alignment.bottomLeft),
-      borderRadius: BorderRadius.circular(22),
+    decoration: const BoxDecoration(
+      color: Colors.white,
+      border: Border(bottom: BorderSide(color: _line)),
     ),
-    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Container(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-        decoration: BoxDecoration(color: Colors.white.withOpacity(.13), borderRadius: BorderRadius.circular(30)),
-        child: const Text('انتخاب آگاهانه، ارتباط مستقیم', style: TextStyle(color: Colors.white, fontSize: 12))),
-      const SizedBox(height: 17),
-      const Text('متخصص موردنظرت را\nهوشمندانه پیدا کن', style: TextStyle(color: Colors.white, fontSize: 31, height: 1.45, fontWeight: FontWeight.w800)),
-      const SizedBox(height: 10),
-      const Text('مهارت‌ها را بررسی کن، نمونه‌کارها را ببین و با استادکار مناسب ارتباط بگیر.', style: TextStyle(color: Color(0xFFDCEAF5), fontSize: 14)),
-      const SizedBox(height: 24),
-      Container(constraints: const BoxConstraints(maxWidth: 760), padding: const EdgeInsets.all(7),
-        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(13)),
-        child: Row(children: [
-          const Padding(padding: EdgeInsets.symmetric(horizontal: 12), child: Icon(Icons.search, color: Color(0xFF60758A), size: 23)),
-          Expanded(child: TextField(controller: _searchController, textInputAction: TextInputAction.search,
-            onSubmitted: (_) => _search(), decoration: const InputDecoration(hintText: 'چه خدمت یا تخصصی نیاز داری؟', border: InputBorder.none, isDense: true))),
-          const SizedBox(width: 8),
-          FilledButton(onPressed: _search, style: FilledButton.styleFrom(backgroundColor: const Color(0xFF1769AA),
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 17), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10))),
-            child: const Text('جستجو')),
-        ])),
-      const SizedBox(height: 14),
-      Row(children: [const Icon(Icons.location_on_outlined, color: Colors.white70, size: 17), const SizedBox(width: 5),
-        Text('نمایش استادکاران در ' + _city, style: const TextStyle(color: Colors.white70, fontSize: 12))]),
-    ]),
+    child: Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 1320),
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: _compact ? 16 : 30, vertical: 12),
+          child: Row(children: [
+            _brandMark(size: _compact ? 40 : 44),
+            const SizedBox(width: 10),
+            Expanded(
+              flex: _compact ? 1 : 0,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: const [
+                  Text('مهارت و نیاز', style: TextStyle(
+                    fontSize: 17, fontWeight: FontWeight.w900, color: _navy, height: 1.2,
+                  )),
+                  SizedBox(height: 3),
+                  Text('بازار آنلاین خدمات تخصصی', style: TextStyle(
+                    fontSize: 10, color: _muted, fontWeight: FontWeight.w500,
+                  )),
+                ],
+              ),
+            ),
+            if (!_compact) ...[
+              const SizedBox(width: 30),
+              _navItem('صفحه اصلی', 0, Icons.home_outlined),
+              _navItem('جستجوی استادکار', 1, Icons.search),
+              _navItem('درخواست‌ها', 2, Icons.assignment_outlined),
+              _navItem('پیام‌ها', 3, Icons.forum_outlined),
+              const Spacer(),
+              _cityPicker(),
+              const SizedBox(width: 10),
+              OutlinedButton.icon(
+                onPressed: () => _openSection(4),
+                icon: const Icon(Icons.person_outline, size: 18),
+                label: const Text('حساب کاربری'),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: _navy,
+                  side: const BorderSide(color: _line),
+                  padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 14),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                ),
+              ),
+            ] else ...[
+              _cityPicker(),
+              const SizedBox(width: 7),
+              IconButton(
+                tooltip: 'حساب کاربری',
+                onPressed: () => _openSection(4),
+                icon: const Icon(Icons.account_circle_outlined, color: _navy, size: 27),
+              ),
+            ],
+          ]),
+        ),
+      ),
+    ),
   );
 
-  Widget _heading(String title, String subtitle, {Widget? action}) => Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-    Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text(title, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: Color(0xFF172B3D))),
-      const SizedBox(height: 5), Text(subtitle, style: const TextStyle(fontSize: 12, color: Color(0xFF788797))),
-    ])),
-    if (action != null) action,
-  ]);
+  Widget _hero() {
+    final compact = _compact;
+    return Container(
+      width: double.infinity,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [_navy, Color(0xFF123D60), _blue],
+          begin: Alignment.topRight,
+          end: Alignment.bottomLeft,
+        ),
+        borderRadius: BorderRadius.circular(compact ? 22 : 28),
+        boxShadow: [
+          BoxShadow(color: _navy.withOpacity(.14), blurRadius: 28, offset: const Offset(0, 13)),
+        ],
+      ),
+      child: Stack(children: [
+        Positioned(top: -75, left: -35, child: Container(
+          width: 230, height: 230,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            border: Border.all(color: Colors.white.withOpacity(.07), width: 32),
+          ),
+        )),
+        Positioned(bottom: -110, right: compact ? -90 : 140, child: Container(
+          width: 250, height: 250,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: Colors.white.withOpacity(.045),
+          ),
+        )),
+        Padding(
+          padding: EdgeInsets.fromLTRB(compact ? 19 : 48, compact ? 25 : 43, compact ? 19 : 48, compact ? 22 : 40),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(.10),
+                  borderRadius: BorderRadius.circular(30),
+                  border: Border.all(color: Colors.white.withOpacity(.14)),
+                ),
+                child: const Row(mainAxisSize: MainAxisSize.min, children: [
+                  Icon(Icons.verified_outlined, color: Color(0xFF9ED6FF), size: 15),
+                  SizedBox(width: 6),
+                  Text('راهی مطمئن برای پیدا کردن متخصص', style: TextStyle(
+                    color: Colors.white, fontSize: 11, fontWeight: FontWeight.w600,
+                  )),
+                ]),
+              ),
+              SizedBox(height: compact ? 19 : 24),
+              Text(
+                compact ? 'متخصص موردنظرت را\\nپیدا کن، با خیال راحت' : 'برای هر نیازی،\\nیک مهارت قابل اعتماد',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: compact ? 27 : 39,
+                  height: 1.45,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: -.4,
+                ),
+              ),
+              const SizedBox(height: 10),
+              Text(
+                'تخصص‌ها را جست‌وجو کن، نمونه‌کارها را ببین و\\nبا استادکار مناسب ارتباط بگیر.',
+                style: TextStyle(
+                  color: const Color(0xFFD8E8F5),
+                  fontSize: compact ? 12 : 14,
+                  height: 1.9,
+                ),
+              ),
+              SizedBox(height: compact ? 20 : 26),
+              Container(
+                constraints: const BoxConstraints(maxWidth: 760),
+                padding: EdgeInsets.all(compact ? 7 : 8),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(16),
+                  boxShadow: [BoxShadow(color: Colors.black.withOpacity(.12), blurRadius: 20, offset: const Offset(0, 8))],
+                ),
+                child: compact
+                    ? Column(children: [
+                        Row(children: [
+                          const Padding(
+                            padding: EdgeInsets.symmetric(horizontal: 9),
+                            child: Icon(Icons.search_rounded, color: _blue, size: 23),
+                          ),
+                          Expanded(child: TextField(
+                            controller: _searchController,
+                            textInputAction: TextInputAction.search,
+                            onSubmitted: (_) => _search(),
+                            decoration: const InputDecoration(
+                              hintText: 'چه خدمتی نیاز داری؟',
+                              border: InputBorder.none,
+                              isDense: true,
+                              hintStyle: TextStyle(fontSize: 13, color: Color(0xFF9AA7B4)),
+                            ),
+                          )),
+                        ]),
+                        const SizedBox(height: 7),
+                        SizedBox(
+                          width: double.infinity,
+                          child: FilledButton.icon(
+                            onPressed: _search,
+                            icon: const Icon(Icons.search, size: 18),
+                            label: const Text('جستجوی استادکار'),
+                            style: FilledButton.styleFrom(
+                              backgroundColor: _blue,
+                              padding: const EdgeInsets.symmetric(vertical: 14),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
+                            ),
+                          ),
+                        ),
+                      ])
+                    : Row(children: [
+                        const Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 13),
+                          child: Icon(Icons.search_rounded, color: _blue, size: 24),
+                        ),
+                        Expanded(child: TextField(
+                          controller: _searchController,
+                          textInputAction: TextInputAction.search,
+                          onSubmitted: (_) => _search(),
+                          decoration: const InputDecoration(
+                            hintText: 'نام خدمت، تخصص یا استادکار را جست‌وجو کن',
+                            border: InputBorder.none,
+                            isDense: true,
+                            hintStyle: TextStyle(fontSize: 13, color: Color(0xFF9AA7B4)),
+                          ),
+                        )),
+                        const SizedBox(width: 8),
+                        FilledButton(
+                          onPressed: _search,
+                          style: FilledButton.styleFrom(
+                            backgroundColor: _blue,
+                            padding: const EdgeInsets.symmetric(horizontal: 25, vertical: 17),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
+                          ),
+                          child: const Text('جستجو'),
+                        ),
+                      ]),
+              ),
+              SizedBox(height: compact ? 15 : 18),
+              Row(children: [
+                const Icon(Icons.location_on_outlined, color: Color(0xFFB7D7EF), size: 17),
+                const SizedBox(width: 5),
+                const Text('جست‌وجو در شهر', style: TextStyle(color: Colors.white70, fontSize: 11)),
+                const SizedBox(width: 8),
+                _cityPicker(onDark: true),
+              ]),
+            ],
+          ),
+        ),
+      ]),
+    );
+  }
 
-  Widget _categories() => LayoutBuilder(builder: (context, constraints) {
-    final count = constraints.maxWidth < 520 ? 2 : constraints.maxWidth < 850 ? 3 : constraints.maxWidth > 1000 ? 6 : 4;
+  Widget _sectionHeading(String title, String subtitle, {Widget? action}) => Row(
+    crossAxisAlignment: CrossAxisAlignment.end,
+    children: [
+      Expanded(child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title, style: const TextStyle(
+            fontSize: 19, fontWeight: FontWeight.w900, color: _ink,
+          )),
+          const SizedBox(height: 5),
+          Text(subtitle, style: const TextStyle(
+            fontSize: 11, color: _muted, height: 1.7,
+          )),
+        ],
+      )),
+      if (action != null) action,
+    ],
+  );
+
+  Widget _categoryGrid() => LayoutBuilder(builder: (context, constraints) {
+    final compact = constraints.maxWidth < 560;
+    final count = compact ? 2 : constraints.maxWidth < 900 ? 3 : constraints.maxWidth < 1160 ? 4 : 6;
     return GridView.builder(
-      shrinkWrap: true, physics: const NeverScrollableScrollPhysics(), itemCount: serviceCategories.length,
-      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: count, crossAxisSpacing: 12, mainAxisSpacing: 12, childAspectRatio: 1.5),
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      itemCount: serviceCategories.length,
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: count,
+        crossAxisSpacing: 12,
+        mainAxisSpacing: 12,
+        childAspectRatio: compact ? 1.32 : 1.55,
+      ),
       itemBuilder: (context, index) {
         final item = serviceCategories[index];
-        return Material(color: Colors.white, borderRadius: BorderRadius.circular(15),
-          child: InkWell(borderRadius: BorderRadius.circular(15), onTap: () => _search(categoryId: item.id),
-            child: Container(padding: const EdgeInsets.all(13),
-              decoration: BoxDecoration(border: Border.all(color: const Color(0xFFE7ECF1)), borderRadius: BorderRadius.circular(15)),
-              child: Row(children: [
-                Container(width: 42, height: 42, decoration: BoxDecoration(color: const Color(0xFFEAF3FB), borderRadius: BorderRadius.circular(12)),
-                  child: Icon(item.icon, color: const Color(0xFF1769AA), size: 23)),
-                const SizedBox(width: 10),
-                Expanded(child: Text(item.title, maxLines: 2, overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 12, height: 1.5, fontWeight: FontWeight.w700, color: Color(0xFF34495E)))),
-              ]),
-            )),
+        return Material(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(17),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(17),
+            onTap: () => _search(categoryId: item.id),
+            child: Container(
+              padding: EdgeInsets.all(compact ? 12 : 14),
+              decoration: BoxDecoration(
+                border: Border.all(color: _line),
+                borderRadius: BorderRadius.circular(17),
+              ),
+              child: compact
+                  ? Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Container(
+                          width: 39, height: 39,
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFEAF3FB),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Icon(item.icon, color: _blue, size: 22),
+                        ),
+                        Text(item.title, maxLines: 2, overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontSize: 11, height: 1.5, fontWeight: FontWeight.w800, color: _ink)),
+                      ],
+                    )
+                  : Row(children: [
+                      Container(
+                        width: 42, height: 42,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFEAF3FB),
+                          borderRadius: BorderRadius.circular(13),
+                        ),
+                        child: Icon(item.icon, color: _blue, size: 23),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(child: Text(item.title, maxLines: 2, overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 11, height: 1.5, fontWeight: FontWeight.w800, color: _ink))),
+                    ]),
+            ),
+          ),
         );
       },
     );
   });
 
-  Widget _workerCards() => FutureBuilder<List<Worker>>(
+  Widget _workerCard(Worker worker) {
+    final avatar = worker.avatarUrl?.trim();
+    return Material(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(18),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(18),
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute(builder: (_) => WorkerDetailScreen(worker: worker)),
+        ),
+        child: Container(
+          padding: const EdgeInsets.all(15),
+          decoration: BoxDecoration(
+            border: Border.all(color: _line),
+            borderRadius: BorderRadius.circular(18),
+          ),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              CircleAvatar(
+                radius: 25,
+                backgroundColor: const Color(0xFFEAF3FB),
+                backgroundImage: avatar == null || avatar.isEmpty ? null : NetworkImage(avatar),
+                child: avatar == null || avatar.isEmpty
+                    ? const Icon(Icons.person_outline, color: _blue)
+                    : null,
+              ),
+              const SizedBox(width: 10),
+              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(worker.name, maxLines: 1, overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 13, color: _ink)),
+                const SizedBox(height: 4),
+                Text(worker.headline, maxLines: 1, overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 10, color: _muted)),
+              ])),
+              if (worker.isVerified) const Icon(Icons.verified_rounded, color: _blue, size: 19),
+            ]),
+            const Spacer(),
+            Row(children: [
+              const Icon(Icons.location_on_outlined, size: 15, color: _muted),
+              const SizedBox(width: 3),
+              Expanded(child: Text(worker.city, maxLines: 1, overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 10, color: _muted))),
+              const Icon(Icons.star_rounded, size: 16, color: Color(0xFFE5A12A)),
+              const SizedBox(width: 3),
+              Text(worker.reviewCount == 0 ? 'بدون امتیاز' : worker.rating.toStringAsFixed(1),
+                style: const TextStyle(fontSize: 10, color: _ink, fontWeight: FontWeight.w700)),
+            ]),
+            const SizedBox(height: 11),
+            const Divider(height: 1, color: _line),
+            const SizedBox(height: 9),
+            Row(children: [
+              Text(worker.experienceYears.toString() + ' سال سابقه',
+                style: const TextStyle(fontSize: 10, color: _muted)),
+              const Spacer(),
+              const Text('مشاهده پروفایل', style: TextStyle(
+                fontSize: 10, fontWeight: FontWeight.w900, color: _blue,
+              )),
+              const SizedBox(width: 4),
+              const Icon(Icons.arrow_back_rounded, size: 13, color: _blue),
+            ]),
+          ]),
+        ),
+      ),
+    );
+  }
+
+  Widget _workerGrid() => FutureBuilder<List<Worker>>(
     future: _workersFuture,
     builder: (context, snapshot) {
-      if (snapshot.connectionState == ConnectionState.waiting) return const Padding(padding: EdgeInsets.all(36), child: Center(child: CircularProgressIndicator()));
-      if (snapshot.hasError) return Text(_repository.workersLoadErrorMessage(snapshot.error!));
-      final rows = snapshot.data ?? [];
-      if (rows.isEmpty) return Container(width: double.infinity, padding: const EdgeInsets.all(28),
-        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: const Color(0xFFE7ECF1))),
-        child: const Column(children: [Icon(Icons.engineering_outlined, size: 38, color: Color(0xFF91A2B2)), SizedBox(height: 10),
-          Text('هنوز استادکاری در این شهر ثبت نشده است.', style: TextStyle(color: Color(0xFF66788A)))]));
+      if (snapshot.connectionState == ConnectionState.waiting) {
+        return const Padding(
+          padding: EdgeInsets.all(36),
+          child: Center(child: CircularProgressIndicator()),
+        );
+      }
+      if (snapshot.hasError) {
+        return Container(
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: _line)),
+          child: Text(_repository.workersLoadErrorMessage(snapshot.error!),
+            style: const TextStyle(color: _muted, fontSize: 12)),
+        );
+      }
+      final workers = snapshot.data ?? <Worker>[];
+      if (workers.isEmpty) {
+        return Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(26),
+          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), border: Border.all(color: _line)),
+          child: const Column(children: [
+            Icon(Icons.engineering_outlined, size: 38, color: Color(0xFF91A2B2)),
+            SizedBox(height: 10),
+            Text('هنوز استادکاری در این شهر ثبت نشده است.',
+              style: TextStyle(color: _muted, fontSize: 12)),
+          ]),
+        );
+      }
       return LayoutBuilder(builder: (context, constraints) {
-        final count = constraints.maxWidth < 560 ? 1 : constraints.maxWidth > 1050 ? 3 : 2;
+        final compact = constraints.maxWidth < 560;
+        final count = compact ? 1 : constraints.maxWidth < 900 ? 2 : 3;
         return GridView.builder(
-          shrinkWrap: true, physics: const NeverScrollableScrollPhysics(), itemCount: rows.length > 9 ? 9 : rows.length,
-          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: count, crossAxisSpacing: 14, mainAxisSpacing: 14, mainAxisExtent: 178),
-          itemBuilder: (context, index) {
-            final worker = rows[index];
-            final avatar = worker.avatarUrl?.trim();
-            return Material(color: Colors.white, borderRadius: BorderRadius.circular(16),
-              child: InkWell(borderRadius: BorderRadius.circular(16),
-                onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => WorkerDetailScreen(worker: worker))),
-                child: Container(padding: const EdgeInsets.all(17),
-                  decoration: BoxDecoration(border: Border.all(color: const Color(0xFFE7ECF1)), borderRadius: BorderRadius.circular(16)),
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Row(children: [
-                      CircleAvatar(radius: 25, backgroundColor: const Color(0xFFEAF3FB),
-                        backgroundImage: avatar == null || avatar.isEmpty ? null : NetworkImage(avatar),
-                        child: avatar == null || avatar.isEmpty ? const Icon(Icons.person_outline, color: Color(0xFF1769AA)) : null),
-                      const SizedBox(width: 11),
-                      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text(worker.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14, color: Color(0xFF203448))),
-                        const SizedBox(height: 4), Text(worker.headline, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11, color: Color(0xFF738394))),
-                      ])),
-                      if (worker.isVerified) const Icon(Icons.verified, color: Color(0xFF2386C8), size: 19),
-                    ]),
-                    const Spacer(),
-                    Row(children: [
-                      const Icon(Icons.location_on_outlined, size: 15, color: Color(0xFF8292A1)), const SizedBox(width: 3),
-                      Text(worker.city, style: const TextStyle(fontSize: 11, color: Color(0xFF738394))), const Spacer(),
-                      const Icon(Icons.star_rounded, size: 16, color: Color(0xFFE7A52B)), const SizedBox(width: 3),
-                      Text(worker.reviewCount == 0 ? 'بدون امتیاز' : worker.rating.toStringAsFixed(1), style: const TextStyle(fontSize: 11, color: Color(0xFF536273))),
-                    ]),
-                    const SizedBox(height: 11), const Divider(height: 1, color: Color(0xFFEFF2F5)), const SizedBox(height: 9),
-                    Row(children: [
-                      Text(worker.experienceYears.toString() + ' سال سابقه', style: const TextStyle(fontSize: 11, color: Color(0xFF738394))),
-                      const Spacer(), const Text('مشاهده پروفایل', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Color(0xFF1769AA))),
-                      const SizedBox(width: 4), const Icon(Icons.arrow_back, size: 14, color: Color(0xFF1769AA)),
-                    ]),
-                  ]),
-                )),
-            );
-          },
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          itemCount: workers.length > 9 ? 9 : workers.length,
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: count,
+            crossAxisSpacing: 13,
+            mainAxisSpacing: 13,
+            mainAxisExtent: 158,
+          ),
+          itemBuilder: (context, index) => _workerCard(workers[index]),
         );
       });
     },
   );
 
-  Widget _home() => LayoutBuilder(builder: (context, constraints) {
-    final compact = constraints.maxWidth < 600;
-    final horizontal = compact ? 14.0 : 28.0;
-    return ListView(padding: EdgeInsets.fromLTRB(horizontal, compact ? 16 : 28, horizontal, 48), children: [
-    _hero(), const SizedBox(height: 34),
-    _heading('خدمات و تخصص‌ها', 'دسته موردنظرت را انتخاب کن و متخصصان مرتبط را ببین.',
-      action: TextButton(onPressed: () => setState(() => _section = 1), child: const Text('مشاهده همه خدمات'))),
-    const SizedBox(height: 16), _categories(), const SizedBox(height: 36),
-    _heading('استادکاران ' + _city, 'پروفایل‌ها، سابقه و امتیازها را بررسی و مقایسه کن.',
-      action: TextButton(onPressed: () => setState(() => _section = 1), child: const Text('جستجوی پیشرفته'))),
-    const SizedBox(height: 16), _workerCards(), const SizedBox(height: 30),
-    Container(padding: const EdgeInsets.all(24), decoration: BoxDecoration(color: const Color(0xFFF0F6FB), borderRadius: BorderRadius.circular(18)),
-      child: compact ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const Text('استادکار هستی؟', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Color(0xFF17324D))),
-        const SizedBox(height: 6),
-        const Text('مهارت و تجربه‌ات را معرفی کن تا کاربران راحت‌تر پیدایت کنند.', style: TextStyle(fontSize: 12, color: Color(0xFF60758A))),
-        const SizedBox(height: 14),
-        FilledButton(onPressed: () => setState(() => _section = 4), child: const Text('ورود به حساب کاربری')),
-      ]) : Row(children: [
-        const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('استادکار هستی؟', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Color(0xFF17324D))),
-          SizedBox(height: 6), Text('مهارت و تجربه‌ات را معرفی کن تا کاربران راحت‌تر پیدایت کنند.', style: TextStyle(fontSize: 12, color: Color(0xFF60758A))),
-        ])),
-        if (!compact) const SizedBox(width: 16),
-        if (compact) const SizedBox(height: 14),
-        FilledButton(onPressed: () => setState(() => _section = 4), child: const Text('ورود به حساب کاربری')),
-      ])),
-  ]);
-  });
+  Widget _home() {
+    final compact = _compact;
+    final side = compact ? 15.0 : 30.0;
+    return ListView(
+      padding: EdgeInsets.fromLTRB(side, compact ? 17 : 30, side, 45),
+      children: [
+        _hero(),
+        SizedBox(height: compact ? 30 : 42),
+        _sectionHeading(
+          'دسته‌بندی خدمات',
+          'از میان تخصص‌های مختلف، خدمت موردنیازت را انتخاب کن.',
+          action: TextButton(
+            onPressed: () => _openSection(1),
+            child: const Text('همه خدمات'),
+          ),
+        ),
+        const SizedBox(height: 16),
+        _categoryGrid(),
+        SizedBox(height: compact ? 30 : 42),
+        _sectionHeading(
+          'استادکاران شهر ' + _city,
+          'پروفایل، سابقه و امتیازها را بررسی و مقایسه کن.',
+          action: TextButton(
+            onPressed: () => _openSection(1),
+            child: const Text('جستجوی پیشرفته'),
+          ),
+        ),
+        const SizedBox(height: 16),
+        _workerGrid(),
+        const SizedBox(height: 30),
+        Container(
+          padding: EdgeInsets.all(compact ? 19 : 26),
+          decoration: BoxDecoration(
+            color: const Color(0xFFEAF3FB),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: const Color(0xFFDCEAF5)),
+          ),
+          child: compact
+              ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  const Text('استادکار هستی؟', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900, color: _navy)),
+                  const SizedBox(height: 7),
+                  const Text('مهارت و تجربه‌ات را معرفی کن تا کاربران راحت‌تر پیدایت کنند.',
+                    style: TextStyle(fontSize: 11, color: _muted, height: 1.8)),
+                  const SizedBox(height: 14),
+                  FilledButton(
+                    onPressed: () => _openSection(4),
+                    style: FilledButton.styleFrom(backgroundColor: _blue),
+                    child: const Text('ورود به حساب کاربری'),
+                  ),
+                ])
+              : Row(children: [
+                  const Expanded(child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('استادکار هستی؟', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: _navy)),
+                      SizedBox(height: 7),
+                      Text('مهارت و تجربه‌ات را معرفی کن تا کاربران راحت‌تر پیدایت کنند.',
+                        style: TextStyle(fontSize: 12, color: _muted)),
+                    ],
+                  )),
+                  FilledButton(
+                    onPressed: () => _openSection(4),
+                    style: FilledButton.styleFrom(backgroundColor: _blue, padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15)),
+                    child: const Text('ورود به حساب کاربری'),
+                  ),
+                ]),
+        ),
+      ],
+    );
+  }
 
   Widget _content() {
     switch (_section) {
-      case 1: return const SearchScreen();
-      case 2: return const RequestsScreen();
-      case 3: return const ChatInboxScreen();
-      case 4: return const ProfileScreen();
-      default: return _home();
+      case 1:
+        return SearchScreen(initialCity: _city);
+      case 2:
+        return const RequestsScreen();
+      case 3:
+        return const ChatInboxScreen();
+      case 4:
+        return const ProfileScreen();
+      default:
+        return _home();
     }
   }
 
-  @override
-  Widget build(BuildContext context) => Directionality(
-    textDirection: TextDirection.rtl,
-    child: Scaffold(
-      backgroundColor: const Color(0xFFF7F9FB),
-      body: Column(children: [
-        _header(),
-        Expanded(child: Center(child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 1320),
-          child: _section == 0 ? _home() : Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 20),
-            child: ClipRRect(borderRadius: BorderRadius.circular(16), child: ColoredBox(color: Colors.white, child: _content())),
-          ),
-        ))),
-        Container(width: double.infinity, padding: const EdgeInsets.symmetric(vertical: 16),
-          decoration: const BoxDecoration(color: Colors.white, border: Border(top: BorderSide(color: Color(0xFFE7ECF1)))),
-          child: const Center(child: Text('مهارت و نیاز  •  بستری برای یافتن و معرفی خدمات تخصصی', style: TextStyle(fontSize: 11, color: Color(0xFF8292A1))))),
-      ]),
-    ),
+  Widget _mobileNav() => NavigationBar(
+    selectedIndex: _section,
+    onDestinationSelected: _openSection,
+    backgroundColor: Colors.white,
+    indicatorColor: const Color(0xFFEAF3FB),
+    height: 66,
+    labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+    destinations: const [
+      NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home_rounded), label: 'خانه'),
+      NavigationDestination(icon: Icon(Icons.search_rounded), label: 'جستجو'),
+      NavigationDestination(icon: Icon(Icons.assignment_outlined), label: 'درخواست‌ها'),
+      NavigationDestination(icon: Icon(Icons.forum_outlined), label: 'پیام‌ها'),
+      NavigationDestination(icon: Icon(Icons.person_outline), label: 'حساب'),
+    ],
   );
+
+  @override
+  Widget build(BuildContext context) {
+    final compact = _compact;
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        backgroundColor: _canvas,
+        body: Column(children: [
+          _header(),
+          Expanded(
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 1320),
+                child: _section == 0
+                    ? _home()
+                    : Padding(
+                        padding: EdgeInsets.symmetric(horizontal: compact ? 0 : 28, vertical: compact ? 0 : 20),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(compact ? 0 : 18),
+                          child: ColoredBox(color: Colors.white, child: _content()),
+                        ),
+                      ),
+              ),
+            ),
+          ),
+          if (compact)
+            _mobileNav()
+          else
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(vertical: 17),
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                border: Border(top: BorderSide(color: _line)),
+              ),
+              child: const Center(
+                child: Text('مهارت و نیاز  •  بستری برای یافتن و معرفی خدمات تخصصی',
+                  style: TextStyle(fontSize: 11, color: _muted)),
+              ),
+            ),
+        ]),
+      ),
+    );
+  }
 }
