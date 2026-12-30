@@ -242,7 +242,7 @@ class _CreateRequestScreenState extends State<CreateRequestScreen> {
                         itemCount: _projectImages.length,
                         separatorBuilder: (_, __) => const SizedBox(width: 8),
                         itemBuilder: (context, index) {
-                          final image = _projectImages[index];
+                          final previewBytes = _projectImagePreviews[index];
                           return Stack(
                             children: [
                               ClipRRect(
