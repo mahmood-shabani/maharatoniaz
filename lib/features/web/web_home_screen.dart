@@ -9,7 +9,7 @@ import '../requests/requests_screen.dart';
 import '../search/search_screen.dart';
 import '../workers/worker_detail_screen.dart';
 
-/// Desktop-first marketplace experience; the installed mobile app keeps its own UI.
+/// Responsive web marketplace; the installed mobile app keeps its own UI.
 class WebHomeScreen extends StatefulWidget {
   const WebHomeScreen({super.key});
   @override
@@ -137,7 +137,7 @@ class _WebHomeScreenState extends State<WebHomeScreen> {
   ]);
 
   Widget _categories() => LayoutBuilder(builder: (context, constraints) {
-    final count = constraints.maxWidth > 1000 ? 6 : 4;
+    final count = constraints.maxWidth < 520 ? 2 : constraints.maxWidth < 850 ? 3 : constraints.maxWidth > 1000 ? 6 : 4;
     return GridView.builder(
       shrinkWrap: true, physics: const NeverScrollableScrollPhysics(), itemCount: serviceCategories.length,
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: count, crossAxisSpacing: 12, mainAxisSpacing: 12, childAspectRatio: 1.5),
@@ -171,7 +171,7 @@ class _WebHomeScreenState extends State<WebHomeScreen> {
         child: const Column(children: [Icon(Icons.engineering_outlined, size: 38, color: Color(0xFF91A2B2)), SizedBox(height: 10),
           Text('هنوز استادکاری در این شهر ثبت نشده است.', style: TextStyle(color: Color(0xFF66788A)))]));
       return LayoutBuilder(builder: (context, constraints) {
-        final count = constraints.maxWidth > 1050 ? 3 : 2;
+        final count = constraints.maxWidth < 560 ? 1 : constraints.maxWidth > 1050 ? 3 : 2;
         return GridView.builder(
           shrinkWrap: true, physics: const NeverScrollableScrollPhysics(), itemCount: rows.length > 9 ? 9 : rows.length,
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: count, crossAxisSpacing: 14, mainAxisSpacing: 14, mainAxisExtent: 178),
@@ -217,7 +217,10 @@ class _WebHomeScreenState extends State<WebHomeScreen> {
     },
   );
 
-  Widget _home() => ListView(padding: const EdgeInsets.fromLTRB(28, 28, 28, 48), children: [
+  Widget _home() => LayoutBuilder(builder: (context, constraints) {
+    final compact = constraints.maxWidth < 600;
+    final horizontal = compact ? 14.0 : 28.0;
+    return ListView(padding: EdgeInsets.fromLTRB(horizontal, compact ? 16 : 28, horizontal, 48), children: [
     _hero(), const SizedBox(height: 34),
     _heading('خدمات و تخصص‌ها', 'دسته موردنظرت را انتخاب کن و متخصصان مرتبط را ببین.',
       action: TextButton(onPressed: () => setState(() => _section = 1), child: const Text('مشاهده همه خدمات'))),
@@ -226,14 +229,23 @@ class _WebHomeScreenState extends State<WebHomeScreen> {
       action: TextButton(onPressed: () => setState(() => _section = 1), child: const Text('جستجوی پیشرفته'))),
     const SizedBox(height: 16), _workerCards(), const SizedBox(height: 30),
     Container(padding: const EdgeInsets.all(24), decoration: BoxDecoration(color: const Color(0xFFF0F6FB), borderRadius: BorderRadius.circular(18)),
-      child: Row(children: [
+      child: compact ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const Text('استادکار هستی؟', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Color(0xFF17324D))),
+        const SizedBox(height: 6),
+        const Text('مهارت و تجربه‌ات را معرفی کن تا کاربران راحت‌تر پیدایت کنند.', style: TextStyle(fontSize: 12, color: Color(0xFF60758A))),
+        const SizedBox(height: 14),
+        FilledButton(onPressed: () => setState(() => _section = 4), child: const Text('ورود به حساب کاربری')),
+      ]) : Row(children: [
         const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text('استادکار هستی؟', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Color(0xFF17324D))),
           SizedBox(height: 6), Text('مهارت و تجربه‌ات را معرفی کن تا کاربران راحت‌تر پیدایت کنند.', style: TextStyle(fontSize: 12, color: Color(0xFF60758A))),
         ])),
-        const SizedBox(width: 16), FilledButton(onPressed: () => setState(() => _section = 4), child: const Text('ورود به حساب کاربری')),
+        if (!compact) const SizedBox(width: 16),
+        if (compact) const SizedBox(height: 14),
+        FilledButton(onPressed: () => setState(() => _section = 4), child: const Text('ورود به حساب کاربری')),
       ])),
   ]);
+  });
 
   Widget _content() {
     switch (_section) {
