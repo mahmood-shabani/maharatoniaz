@@ -8,10 +8,10 @@ import '../workers/worker_detail_screen.dart';
 import '../../widgets/worker_list_tile.dart';
 
 class SearchScreen extends StatefulWidget {
-  const SearchScreen({super.key, this.initialCategoryId, this.initialCity});
+  const SearchScreen({super.key, this.initialCategoryId, this.initialCity, this.initialQuery});
 
   final String? initialCategoryId;
-  final String? initialCity;
+  final String? initialCity;\n  final String? initialQuery;
 
   @override
   State<SearchScreen> createState() => _SearchScreenState();
@@ -27,7 +27,7 @@ class _SearchScreenState extends State<SearchScreen> {
   @override
   void initState() {
     super.initState();
-    _categoryId = widget.initialCategoryId;
+    _categoryId = widget.initialCategoryId;\n    _searchController.text = widget.initialQuery ?? '';
     _city = widget.initialCity ?? 'آبادان';
     _workers = _load();
     CityStore().getSelectedCity().then((city) {
