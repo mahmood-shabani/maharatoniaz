@@ -88,14 +88,14 @@ footer{background:#0d2336;color:#d4e1ea;padding:42px 0 22px}
 <body>
 <header><div class="wrap"><nav>
 <a class="brand" href="/"><img class="logo" src="/favicon.png" alt="نشان مهارت و نیاز" width="42" height="42"><span>مهارت و نیاز</span></a>
-<div class="links"><a href="#about">درباره مهارت و نیاز</a><a href="#categories">حوزه‌های فعالیت</a><a href="#how">نحوه استفاده</a><a href="/terms">قوانین</a></div>
-<a class="nav-cta" href="mailto:maharatoniaz@gmail.com">ارتباط با ما</a>
+<div class="links"><a href="#about">درباره مهارت و نیاز</a><a href="#categories">حوزه‌های فعالیت</a><a href="#how">نحوه استفاده</a><a href="/app">نسخه تحت وب</a><a href="/terms">قوانین</a></div>
+<a class="nav-cta" href="/app">ورود به نسخه تحت وب</a>
 </nav></div></header>
 <main>
 <section class="hero" id="about"><div class="wrap hero-grid">
 <div><span class="eyebrow">مهارت، تخصص، ارتباط</span><h1>مهارت و نیاز؛<br>استادکار ماهرت را پیدا کن.</h1>
 <p>مهارت و نیاز بازارگاهی برای معرفی استادکاران و متخصصان خدمات فنی است؛ در حوزه‌هایی مانند خودرو، ساختمان، تراشکاری و لوازم یدکی جست‌وجو کنید، مهارت‌ها و نمونه‌کارها را بررسی کنید و برای انجام خدمات با متخصص موردنظر ارتباط بگیرید.</p>
-<div class="hero-actions"><a class="btn btn-light" href="#categories">آشنایی با حوزه‌های فعالیت</a><a class="btn btn-outline" href="mailto:maharatoniaz@gmail.com">تماس با مهارت و نیاز</a></div></div>
+<div class="hero-actions"><a class="btn btn-light" href="/app">ورود به نسخه تحت وب</a><a class="btn btn-outline" href="#categories">آشنایی با حوزه‌های فعالیت</a></div></div>
 <div class="visual" aria-hidden="true"><div class="orbit"><div class="orbit-core">⚒</div></div><div class="float f1">🛠 مهارت و تخصص</div><div class="float f2">📍 جست‌وجوی استادکار</div><div class="float f3">🤝 ارتباط آسان</div></div>
 </div></section>
 <section class="download-section" id="download"><div class="wrap"><div class="download-card">
@@ -119,7 +119,7 @@ footer{background:#0d2336;color:#d4e1ea;padding:42px 0 22px}
 </main>
 <footer><div class="wrap"><div class="foot-grid">
 <div><div class="foot-brand">مهارت و نیاز</div><p>بستری برای ارتباط کاربران با استادکاران و متخصصان خدمات مختلف. انتخاب آگاهانه و توافق روشن، پایه یک همکاری خوب است.</p></div>
-<div><h3>دسترسی سریع</h3><div class="foot-links"><a href="#about">درباره مهارت و نیاز</a><a href="#categories">حوزه‌های فعالیت</a><a href="/terms">شرایط و قوانین استفاده</a><a href="/privacy">سیاست حفظ حریم خصوصی</a></div></div>
+<div><h3>دسترسی سریع</h3><div class="foot-links"><a href="#about">درباره مهارت و نیاز</a><a href="#categories">حوزه‌های فعالیت</a><a href="/app">ورود به نسخه تحت وب</a><a href="/terms">شرایط و قوانین استفاده</a><a href="/privacy">سیاست حفظ حریم خصوصی</a></div></div>
 <div><h3>ارتباط با ما</h3><div class="foot-links"><a href="mailto:maharatoniaz@gmail.com">maharatoniaz@gmail.com</a><span>پشتیبانی و پیگیری درخواست‌ها</span></div></div>
 </div><div class="copyright">© کلیه حقوق این وب‌سایت متعلق به مهارت و نیاز است.</div></div></footer>
 <script>
