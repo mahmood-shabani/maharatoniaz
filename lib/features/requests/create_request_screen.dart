@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
@@ -24,6 +24,7 @@ class _CreateRequestScreenState extends State<CreateRequestScreen> {
   final _repository = MarketplaceRepository();
   final _imagePicker = ImagePicker();
   List<XFile> _projectImages = [];
+  final List<Uint8List> _projectImagePreviews = [];
 
   List<Map<String, dynamic>> _categories = [];
   String? _categoryId;
@@ -100,10 +101,14 @@ class _CreateRequestScreenState extends State<CreateRequestScreen> {
         return ['image/jpeg', 'image/png', 'image/webp'].contains(type);
       }).toList();
       final remaining = MediaStorageService.maxProjectImages - _projectImages.length;
+      final selected = allowed.take(remaining).toList();
+      final previewBytes = await Future.wait(
+        selected.map((image) => image.readAsBytes()),
+      );
+      if (!mounted) return;
       setState(() {
-        _projectImages = [..._projectImages, ...allowed].take(
-          MediaStorageService.maxProjectImages,
-        ).toList();
+        _projectImages.addAll(selected);
+        _projectImagePreviews.addAll(previewBytes);
       });
 
       if (allowed.length != picked.length) {
@@ -242,8 +247,8 @@ class _CreateRequestScreenState extends State<CreateRequestScreen> {
                             children: [
                               ClipRRect(
                                 borderRadius: BorderRadius.circular(8),
-                                child: Image.file(
-                                  File(image.path),
+                                child: Image.memory(
+                                  previewBytes,
                                   width: 92,
                                   height: 92,
                                   fit: BoxFit.cover,
@@ -260,7 +265,10 @@ class _CreateRequestScreenState extends State<CreateRequestScreen> {
                                   ),
                                   onPressed: _busy
                                       ? null
-                                      : () => setState(() => _projectImages.removeAt(index)),
+                                      : () => setState(() {
+                                        _projectImages.removeAt(index);
+                                        _projectImagePreviews.removeAt(index);
+                                      }),
                                   icon: const Icon(Icons.close, size: 18),
                                 ),
                               ),
