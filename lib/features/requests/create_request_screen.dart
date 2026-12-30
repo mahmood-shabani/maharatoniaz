@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -54,7 +55,7 @@ class _CreateRequestScreenState extends State<CreateRequestScreen> {
       if (widget.worker != null) {
         city = await _repository.getCityByName(widget.worker!.city);
       } else {
-        city = await _repository.getCityByName('آبادان');
+        city = await _repository.getCityByName(kIsWeb ? 'تهران' : 'آبادان');
       }
       if (!mounted) return;
       setState(() {
