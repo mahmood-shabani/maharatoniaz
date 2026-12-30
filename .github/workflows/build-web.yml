@@ -1,6 +1,15 @@
 name: Build and deploy Maharat O Niaz Web
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "lib/**"
+      - "web/**"
+      - "pubspec.yaml"
+      - "pubspec.lock"
+      - "cloudflare/app/**"
+      - ".github/workflows/build-web.yml"
   workflow_dispatch:
 
 permissions:
