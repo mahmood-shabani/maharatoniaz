@@ -44,7 +44,7 @@ class _WebHomeScreenState extends State<WebHomeScreen> {
 
   void _search({String? categoryId}) {
     Navigator.of(context).push(MaterialPageRoute(
-      builder: (_) => SearchScreen(initialCategoryId: categoryId, initialCity: _city),
+      builder: (_) => SearchScreen(initialCategoryId: categoryId, initialCity: _city, initialQuery: _searchController.text.trim()),
     ));
   }
 
