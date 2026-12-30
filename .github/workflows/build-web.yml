@@ -1,0 +1,68 @@
+name: Build and deploy Maharat O Niaz Web
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-deploy:
+    name: Build Flutter Web and deploy to Cloudflare
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: "9798f643ce9a3d435328e62cfb57266d"
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Validate build configuration
+        run: |
+          set -euo pipefail
+          test -n "$SUPABASE_URL" || { echo "::error::SUPABASE_URL secret is missing"; exit 1; }
+          test -n "$SUPABASE_PUBLISHABLE_KEY" || { echo "::error::SUPABASE_PUBLISHABLE_KEY secret is missing"; exit 1; }
+          case "$SUPABASE_URL" in https://*) ;; *) echo "::error::Invalid SUPABASE_URL"; exit 1;; esac
+          case "$SUPABASE_PUBLISHABLE_KEY" in sb_publishable_*) ;; *) echo "::error::Invalid publishable key"; exit 1;; esac
+
+      - name: Get dependencies
+        run: flutter pub get
+
+      - name: Analyze Flutter source
+        run: flutter analyze --no-fatal-infos
+
+      - name: Run Flutter tests
+        run: flutter test
+
+      - name: Build web app for /app
+        run: |
+          flutter build web --release --base-href /app/ \
+            --dart-define=SUPABASE_URL="$SUPABASE_URL" \
+            --dart-define=SUPABASE_PUBLISHABLE_KEY="$SUPABASE_PUBLISHABLE_KEY"
+
+      - name: Upload web build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: maharatoniaz-web-build-${{ github.run_number }}
+          path: build/web/
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Deploy static web app to Cloudflare Workers
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        run: npx --yes wrangler@4 deploy --config cloudflare/app/wrangler.toml
+
+      - name: Report deployment not configured
+        if: env.CLOUDFLARE_API_TOKEN == ''
+        run: |
+          echo "::notice::Web build passed and artifact was uploaded. Add CLOUDFLARE_API_TOKEN to repository Actions secrets to enable deployment."
